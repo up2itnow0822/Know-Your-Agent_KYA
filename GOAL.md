@@ -45,3 +45,4 @@ The KYA import retained the WebMCP ID 2 contract. A SHA-256 Git history required
 ## Work log
 
 - 2026-12-15 — Imported the Lean gate and compatible client. Verified seven acceptance journeys, including a fresh install and recovery of the complete source history.
+- 2026-12-15 — Included the release check in the native package and added an eighth test to rebuild from the extracted archive.
