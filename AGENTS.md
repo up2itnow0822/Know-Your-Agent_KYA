@@ -9,7 +9,7 @@ Use the current checkout. Follow Anvil for engineering and goal-bill for the pro
 
 ## Child DOX Index
 
-Read the applicable contracts before editing and update them when the workflow changes. The root owns the CLI entry point, Makefile, CI, requirements and release decisions. Use `make candidate` in a clean, full SHA-256 checkout to verify both packages and retain a restorable source snapshot. Independent release assessment remains a separate requirement.
+Read the applicable contracts before editing and update them when the workflow changes. The root owns the CLI entry point, Makefile, CI, requirements and release decisions. Use `make candidate` in a clean, full SHA-256 checkout to verify both packages and retain a restorable source snapshot. Independent release assessment remains a separate requirement. Assess a local checkout as described in WORKFLOW.md because hosted Daybreak scans cannot yet resolve SHA-256 repositories.
 
 - [AgentId/AGENTS.md](AgentId/AGENTS.md) covers the Lean model, proofs, ledger and gate.
 - [native/AGENTS.md](native/AGENTS.md) covers the C bindings.

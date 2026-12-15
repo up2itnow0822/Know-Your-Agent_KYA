@@ -39,6 +39,8 @@ See the [acceptance record](uat/UAT-LOG.md) and [workflow](WORKFLOW.md).
 
 A current security assessment receipt is required for release. Operator readiness also requires a deployment-specific review of the [operating boundaries](SECURITY.md).
 
+Hosted Daybreak scans cannot resolve this SHA-256 repository. Decision for Bill: obtain the receipt from a [local Codex Security scan](WORKFLOW.md#independent-assessment) of the release revision with Daybreak enabled. Best guess is yes. It needs his ChatGPT sign-in and spends scan usage.
+
 ## Review log
 
 The KYA import retained the WebMCP ID 2 contract. A SHA-256 Git history required new evidence associated with KYA's own source revision.
@@ -50,3 +52,4 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 - 2026-12-15 — Imported the Lean gate and compatible client. Verified seven acceptance journeys, including a fresh install and recovery of the complete source history.
 - 2026-12-15 — Included the release check in the native package and added an eighth test to rebuild from the extracted archive.
 - 2026-12-15 — Restored the downloaded [Linux build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/49454551108) and verified both packages. Repeated all eight journeys offline on `1f4f4ae5475d` after fixing the batch test timing. Release assessment remains open.
+- 2026-12-15 — Traced the Daybreak resolution failure to the SHA-256 object format. GitHub resolved `2177927f4f2e` through its API and Git protocol, a SHA-1 client failed with `mismatched algorithms` and Codex Security CLI 0.13.0 recorded the full revision in an offline dry run and mock scan. Next is a real local scan after Bill's decision.

@@ -34,3 +34,18 @@ The required GitHub `build` job runs `make candidate` on Linux x86-64 with full 
 - For offline reproduction, prime npm's cache with the lockfile and a fresh consumer install including TypeScript and Node.js types. A lockfile-only install can leave the consumer without registry metadata.
 
 Use Anvil's release preflight separately on the proposed release revision. Keep independent assessment, the [deployment checklist](SECURITY.md) and [rollback plan](docs/migration.md) in the release decision.
+
+## Independent assessment
+
+OpenAI's hosted Daybreak scans list KYA and then fail to resolve it. The likely cause is the SHA-256 object format. GitHub serves the repository and its 64-character commit IDs through the API and the Git protocol. A SHA-1 Git client stops with `mismatched algorithms`. openai/codex issues [65613](https://github.com/openai/codex/issues/65613) and [65773](https://github.com/openai/codex/issues/65773) report Codex Cloud failing on SHA-256 repositories while SHA-1 controls succeed. A repository's object format is fixed at creation, so KYA cannot switch.
+
+Scan a clean, complete checkout of the proposed release revision with the Codex Security CLI instead. It reads the checkout directly and records the full SHA-256 revision.
+
+```sh
+npx @openai/codex-security@0.13.0 login
+npx @openai/codex-security@0.13.0 scan . --codex daybreak=true
+```
+
+The scan needs a ChatGPT sign-in with Daybreak access and spends scan usage. Version 0.13.0 passed `scan . --dry-run` and a `scan . --mock` rehearsal on `2177927f4f2e`. Those steps make no model calls, so they establish target resolution only. No real scan has run yet.
+
+Accept a result only when `scan-manifest.json` reports the release commit in `scan.target.revision`, a completed status and no `mock` extension. Reports can contain source excerpts and unpatched findings. Review them privately and keep the reviewed receipt with the release decision. Retry the hosted route after the upstream issues close.
