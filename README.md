@@ -1,0 +1,69 @@
+# Know Your Agent (KYA)
+
+**Decide whether an AI agent may perform one specific operation right now.** The receiving tool verifies the granting authority, principal, chain of delegation, current worker and exact request. A local ledger enforces cancellation, single use and shared limits across workers.
+
+KYA provides a **Lean 4 library and standalone Linux CLI**. C bindings provide Ed25519 and SHA-256 via libsodium, private seed files and SQLite transactions. The optional [Node.js client](docs/node.md) signs messages and calls the same Lean gate. The native build and executable work independently of Node.
+
+KYA continues WebMCP ID 2. The `agent-id` executable, `webmcp-id` npm package, signed [wire profile](docs/profile.md) and ledger format keep their existing names and behavior. This release candidate is for local evaluation. Independent release assessment remains open.
+
+## Try an approved reservation
+
+From the extracted Linux x86-64 package, run these commands on a host with compatible glibc, libgcc, libsodium.so.23 and libsqlite3.so.0 (SQLite 3.37+).
+
+```sh
+./agent-id doctor
+./agent-id demo
+```
+
+The demo creates temporary keys and a private ledger. A planner gives a worker a USD 6.00 allowance within a USD 7.00 grant. The tool requires separate approval and caps each operation at USD 5.00. The demo verifies the following decisions and the 11-entry audit history. No money moves.
+
+| Attempt | Decision | Explanation |
+| --- | --- | --- |
+| Reserve USD 4.00 | `approval` | An independent reviewer must sign |
+| Present the reviewed request | `allow` | The tool consumes the challenge and reserves USD 4.00 at both levels |
+| Repeat the proof | `challenge` | The challenge has already been consumed |
+| Ask for another USD 4.00 | `exhausted` | The worker has USD 2.00 left |
+| Submit queued work after cancellation | `withdrawn` | The mission is no longer active |
+
+See the [native guide](docs/native.md) for all commands and a four-role walkthrough. Use `batch` to submit up to 64 independent decisions in order with one process launch. Use `audit-from` to verify that the live chain still contains an earlier checkpoint held outside the ledger.
+
+## Build and test
+
+To build from the source checkout or the extracted Linux archive, install GNU Make, GCC, curl, zstd, Bash, jq, GNU coreutils, diffutils and the runtime libraries listed above on Linux x86-64. The setup script verifies the official Lean 4.37.0 download against a pinned SHA-256. If the pinned Lean and Lake are already on PATH, skip the first line.
+
+```sh
+sh scripts/setup-lean.sh
+make check
+make release
+bash scripts/check-release.sh
+```
+
+Use `make demo` for the short exercise. The build writes `.lake/build/bin/agent-id`. The release step creates a stripped executable, archive, licenses and checksum in `.lake/release/`. It uses GCC as the host linker. Set `TOOLCHAIN_ROOT` for both setup and make to choose a separate toolchain directory. Run `make exercise` with Bash, jq and GNU coreutils for a local batch comparison and a closed-ledger recovery drill.
+
+## Integrate at the receiving tool
+
+1. **Enroll keys.** A trusted operator verifies the sponsor, role, identifier, key and expiry. Public discovery never grants authority.
+2. **Translate consent.** A broker signs a short-lived grant for an authenticated principal, exact permission tuples and a named mission. Further delegation defaults to disabled. Every handoff must reduce the remaining depth and stay within the parent's authority.
+3. **Request proof.** Construct the expected operation on the server from trusted routing, the canonical URL including query, exact consumed body, content type and price. Require the worker to sign the grant reference, challenge and operation digest.
+4. **Check approval.** Use `review` to show verified context and the real operation to a separate reviewer when required. Obtain approval for that exact presentation.
+5. **Authorize once.** Require successful processing and an explicit `allowed=true` on the matching decision. The gate checks the live policy, withdrawals and every ancestor's allowance in one transaction. The application still owns execution, idempotency and settlement.
+
+Lean callers can `import AgentId`. [AgentId/Example.lean](AgentId/Example.lean) demonstrates the API. [AgentId/Model.lean](AgentId/Model.lean) contains six machine-checked theorems about debit limits, final use, scope, context, time, depth, calls and budget narrowing. The proofs cover pure functions used by the gate. Cryptography, parsing, storage, concurrency, clocks and service integration require separate assurance.
+
+## Deployment boundaries
+
+This is a private Ed25519 compact JWS profile. Use one authoritative local database per tenant and HTTPS origin. Independent databases create independent allowances. The operator supplies identity proofing, authenticated transport, reviewer authentication and protected signers. **The native CLI creates unencrypted seeds.** Use encrypted storage under a private service identity or integrate managed keys through the Lean signer interface. No identity registry, OAuth service or payment network is provisioned.
+
+| Topic | Guide |
+| --- | --- |
+| CLI, examples, limits and rotation | [Native operations](docs/native.md) |
+| Signed formats and test vector | [Wire profile](docs/profile.md) |
+| Deployment and private key handling | [Operations checklist](SECURITY.md) |
+| Upgrading from 1.0 | [Migration and rollback](docs/migration.md) |
+| Standards and market comparison | [Research and design](docs/research/decision.md) |
+
+For the optional compatibility package use Node.js 24, then `npm ci --ignore-scripts --no-audit`, `npm run verify`, `make interop` and `npm run test:package` in order after the native build. Set `WEBMCP_AGENT_ID` to a trusted absolute path to the native executable when using the installed package.
+
+## Source and licensing
+
+KYA uses the [Apache License 2.0](LICENSE) for new contributions. The WebMCP ID code and documentation imported from the [original project](https://github.com/up2itnow0822/webmcp-id) retain their [MIT license and copyright notice](LICENSE-MIT). Both notices ship in the native and npm archives. See the [release notes](CHANGELOG.md).

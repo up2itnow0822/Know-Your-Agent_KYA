@@ -1,0 +1,13 @@
+COMMAND: npm run test:package
+EXIT_CODE: 0
+DURATION_MS: 15156
+HEAD_SHA: c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3
+--- STDOUT ---
+
+> webmcp-id@2.0.0 test:package
+> node scripts/package-check.mjs
+
+{"archive":"webmcp-id-2.0.0.tgz","guide":"node","imports":["require","esm","typescript","legacy"],"doctor":{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"},"demo":{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}}
+
+--- STDERR ---
+

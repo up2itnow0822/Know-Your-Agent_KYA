@@ -1,0 +1,18 @@
+COMMAND: make interop
+EXIT_CODE: 0
+DURATION_MS: 5356
+HEAD_SHA: f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb
+--- STDOUT ---
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id
+Build completed successfully (36 jobs).
+npm run build
+
+> webmcp-id@2.0.0 build
+> tsc
+
+node scripts/interop.mjs
+PASS Node delegation, binary operation and approval verified by Lean
+PASS Lean delegation and approval accepted through the Node adapter
+
+--- STDERR ---
+

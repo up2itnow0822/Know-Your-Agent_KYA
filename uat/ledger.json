@@ -1,0 +1,266 @@
+{
+  "checks": [
+    {
+      "evidence_path": "uat/evidence/cli-native-1797303346292.txt",
+      "evidence_sha256": "813ec2885d271d8a663733aee7d2f32aa452fa9fbfda1a4cb16ea7f4bf901173",
+      "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
+      "id": "UAT-01",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797303446.9884243,
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Lean checked six theorems. The native suite passed known answers, ten scenarios and the reservation demo."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-web-1797303366009.txt",
+      "evidence_sha256": "04577d1c909b95fc016e0186a5e89d5e4aaccc858b16fbf39aba1f04c7d19611",
+      "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
+      "id": "UAT-02",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797303447.1592624,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-007"
+      ],
+      "summary": "All 50 client tests passed. The HTTP demo returned 200 on first use, 403 for repeated proof and 403 after withdrawal."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-interop-1797303371505.txt",
+      "evidence_sha256": "ff31739b99f3fa8b262fa059f5fd17a92b45b6f3afeb39e8f6a7607c5b7a46ba",
+      "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
+      "id": "UAT-03",
+      "journey": "interop",
+      "outcome": "PASS",
+      "recorded_at": 1797303447.3234024,
+      "req_ids": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-009"
+      ],
+      "summary": "The Lean and Node clients agreed on the binary operation digest, delegated messages and separate approval."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-package-1797303384851.txt",
+      "evidence_sha256": "1dad29cec2137d59f85bcc63423a00519caf372d06607ffc3624cdd4bfd1bab6",
+      "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
+      "id": "UAT-04",
+      "journey": "package",
+      "outcome": "PASS",
+      "recorded_at": 1797303447.4483297,
+      "req_ids": [
+        "REQ-007"
+      ],
+      "summary": "The installed npm archive included both licenses and passed CommonJS, ESM, TypeScript, legacy import, guide and CLI checks."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-recovery-1797303395522.txt",
+      "evidence_sha256": "eec78449e92bc6c53287cf4ae7b93119e2b99a5be3409f6c841b641832ee8c67",
+      "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
+      "id": "UAT-05",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797303447.5720606,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Verified native package notices, checksums, both guides, independent allowances and checkpoint continuity across a 33-event restore."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-maximum-batch-1797303408235.txt",
+      "evidence_sha256": "33793403ac0bb1c977dc02afbf89ab1bf74f32112cdfbb2e08f992cc0978ae87",
+      "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
+      "id": "UAT-06",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797303447.7278876,
+      "req_ids": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "The packaged executable allowed 64 ordered requests, refused the next for exhaustion and verified the earlier checkpoint across 68 events."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-clone-1797303432048.txt",
+      "evidence_sha256": "ad880feabce0107818d507ca91a688c61dbb6a00f13319ad65a46a6f7567ecb2",
+      "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
+      "id": "UAT-07",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797303447.851777,
+      "req_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009"
+      ],
+      "summary": "Recovered the exact SHA-256 revision from a standalone Git bundle, rebuilt the native and Node client suites and verified a clean checkout."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-1797303747368.txt",
+      "evidence_sha256": "497e988c27ccd0d0a76e971d095ff34685bb943f4ed70365a66c914a0b8ccbe5",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "id": "UAT-01",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797303847.3050678,
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Lean checked six theorems. The native suite passed known answers, ten scenarios and the reservation demo."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-web-1797303801685.txt",
+      "evidence_sha256": "270040dc1a653d33bb19aafb97a8019d464adba6f00cb2baffa095cb22943b8a",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "id": "UAT-02",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797303847.4343665,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-007"
+      ],
+      "summary": "All 50 client tests passed. The HTTP demo returned 200 on first use, 403 for repeated proof and 403 after withdrawal."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-interop-1797303811086.txt",
+      "evidence_sha256": "b6e16911afc94288f1706351c410f099e327cdad5e5540a2252a4c6231bab43f",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "id": "UAT-03",
+      "journey": "interop",
+      "outcome": "PASS",
+      "recorded_at": 1797303847.5666692,
+      "req_ids": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-009"
+      ],
+      "summary": "The Lean and Node clients agreed on the binary operation digest, delegated messages and separate approval."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-package-1797303826486.txt",
+      "evidence_sha256": "c4139aa4b84e03bdbc39649df73c98245e26d218d2cc519fcc7f361a4c2f6b4e",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "id": "UAT-04",
+      "journey": "package",
+      "outcome": "PASS",
+      "recorded_at": 1797303847.6903214,
+      "req_ids": [
+        "REQ-007"
+      ],
+      "summary": "The installed npm archive included both licenses and passed CommonJS, ESM, TypeScript, legacy import, guide and CLI checks."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-recovery-1797303765464.txt",
+      "evidence_sha256": "499b7b55415546933e05e7b73663ff37bbb8a50634863414a76a0441ae5132b4",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "id": "UAT-05",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797303847.8144934,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Verified native package notices, checksums, both guides, independent allowances and checkpoint continuity across a 33-event restore."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-maximum-batch-1797303794032.txt",
+      "evidence_sha256": "2e56f422c511b28b4f8f2804ddf3aec980ac6f1d0ef77af9b9e67f93c0e86c48",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "id": "UAT-06",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797303847.9498928,
+      "req_ids": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "The packaged executable allowed 64 ordered requests, refused the next for exhaustion and verified the earlier checkpoint across 68 events."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-clone-1797303825694.txt",
+      "evidence_sha256": "0ff4d5a208b66248390f1677b403d8c1e778f02f52440ea2345bb0e1058d510a",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "id": "UAT-07",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797303848.0926766,
+      "req_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009"
+      ],
+      "summary": "Recovered the exact SHA-256 revision from a standalone Git bundle, rebuilt the native and Node client suites and verified a clean checkout."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-rebuild-1797303843656.txt",
+      "evidence_sha256": "4b56489d52a80a1d7a764e34f3914ac7aeb2548b73ad4e650dce6e4faa3421e0",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "id": "UAT-08",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797303848.2466733,
+      "req_ids": [
+        "REQ-008",
+        "REQ-011"
+      ],
+      "summary": "Ran the complete documented build inside the extracted Linux package, then exercised the rebuilt package with its included check script."
+    }
+  ],
+  "created_at": 1797303310.7103016,
+  "fixes": [
+    {
+      "check_id": "UAT-05",
+      "description": "Include the documented release check in the native archive, list the build prerequisites and compare all three bundled scripts with source.",
+      "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
+      "recorded_at": 1797303728.49473
+    }
+  ],
+  "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
+  "journeys": [
+    "native",
+    "web",
+    "interop",
+    "package",
+    "recovery"
+  ],
+  "last_fix_at": 1797303728.49473,
+  "schema": "anvil.uat.v1",
+  "title": "Know Your Agent (KYA) 2.0.0"
+}

@@ -1,0 +1,30 @@
+# Know Your Agent (KYA) · WebMCP ID 2 acceptance contract
+
+The decision point is a Lean 4 library or local executable called by a trusted service. Each tenant and HTTPS origin uses one authoritative SQLite database. The service supplies policy and operations from its own trusted routing, pricing and exact request bytes.
+
+| ID | Required behavior |
+| --- | --- |
+| REQ-001 | When an administrator enrolls, rotates or retires an Ed25519 key, the gate shall enforce identity, role, key continuity and current validity independently of discovery. |
+| REQ-002 | When authority is delegated, each grant shall be signed, short-lived, linked to its parent and limited by principal, mission, tenant, audience, permission tuples, time, budget, count and depth. |
+| REQ-003 | When an agent calls a tool, the gate shall require the final holder to bind a fresh single-use challenge to the grant and exact operation including query, body and price. |
+| REQ-004 | Where policy requires a reviewer, the verifier shall require an independent enrolled approver's signature over this presentation and operation. |
+| REQ-005 | When workers share an allowance, an allow shall atomically consume one challenge and all ancestor quotas. Withdrawal and exhaustion shall persist across connections and restarts. |
+| REQ-006 | When recording outcomes, the gate shall expose stable reasons and hash-linked receipts without storing raw grants, bodies or prompts. If state cannot be used, it shall refuse authorization. |
+| REQ-007 | When integrating, a developer shall be able to install the optional packed client, exercise a local HTTP tool and separate earlier metadata from the current profile. |
+| REQ-008 | When building on Linux, Lean shall implement the primary gate and check the pure accounting and delegation theorems. The CLI shall operate without a Node runtime. |
+| REQ-009 | When Lean and Node exchange a signed delegated request, each shall validate signatures and agree on the digest of a binary operation. Lean shall make the final authorization decision. |
+| REQ-010 | When receiving a batch, validate the entire envelope, including unique IDs, before making any decisions. Process 1–64 entries independently in order. A repeated proof cannot reserve twice. |
+| REQ-011 | When given a historical checkpoint, verify that exact count and hash within the complete current chain. Reject a mismatched, zero or future checkpoint. Preserve prior usage and single use across a quiescent restore. |
+
+## Trust boundaries
+
+| Risk | Enforced control | Remaining responsibility |
+| --- | --- | --- |
+| Misattribution | Trusted key pins, roles and proof of possession | Sponsor proofing, workload integrity and signer isolation |
+| Changed operation | Signature binds expected URL, method, body, action, resource, price and content type | Map the actual routed request and bind all effect-changing parameters |
+| Disputed action | Random receipt ID, grant references and audit chain | Keep independent checkpoints and business receipts |
+| Data exposure | Minimal routine receipt fields | TLS, volume encryption, log policy, retention and pseudonymization |
+| Unavailable decision point | Bounded inputs, challenge cap, time window, closed failure mode | Rate limiting, capacity planning, disk and clock monitoring |
+| Expanded authority | Exact tuples, narrowing delegation, local rules, withdrawal and approval | Consent verification and application-level policy |
+
+Every allow reserves capacity even when business execution fails. Application idempotency is external. No analytics are sent. Roll out one isolated pilot at a time and never fall back to old metadata for access.

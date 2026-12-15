@@ -1,0 +1,131 @@
+COMMAND: bash -c set -euo pipefail
+umask 077
+check=$(mktemp -d)
+trap 'rm -rf -- "$check"' EXIT
+revision=$(git rev-parse HEAD)
+branch=$(git branch --show-current)
+git bundle create "$check/kya.bundle" HEAD "refs/heads/$branch"
+git bundle verify "$check/kya.bundle"
+git clone --quiet --branch "$branch" "$check/kya.bundle" "$check/project"
+cd "$check/project"
+test "$(git rev-parse HEAD)" = "$revision"
+test "$(git rev-parse --show-object-format)" = sha256
+test -z "$(git status --porcelain)"
+echo "PASS recovered KYA at $revision"
+sh scripts/setup-lean.sh
+make check
+npm ci --no-audit --no-fund --ignore-scripts --prefer-offline
+npm run verify
+make interop
+test -z "$(git status --porcelain)"
+echo "PASS native build and optional client verified with a clean tree"
+
+EXIT_CODE: 0
+DURATION_MS: 87764
+HEAD_SHA: c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3
+--- STDOUT ---
+The bundle contains these 2 refs:
+c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3 HEAD
+c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3 refs/heads/codex/kya-lean-agent-id
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha256
+PASS recovered KYA at c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Lean tools available under /workspace/.toolchains/lean-4.37.0-linux/bin
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [5/41] Built AgentId.Crypto (619ms)
+✔ [7/41] Built «webmcp-id»/libagentio.static (1.2s)
+✔ [9/41] Built AgentId.Storage (820ms)
+✔ [11/41] Built AgentId.Crypto:c.o (324ms)
+✔ [12/41] Built AgentId.Storage:c.o (406ms)
+✔ [13/41] Built AgentId.Model (2.2s)
+✔ [15/41] Built AgentId.Wire (776ms)
+✔ [17/41] Built AgentId.Issue (1.2s)
+✔ [19/41] Built AgentId.Ledger (1.9s)
+✔ [21/41] Built AgentId.Wire:c.o (2.3s)
+✔ [22/41] Built AgentId.Gate (1.9s)
+✔ [24/41] Built AgentId.Example (1.4s)
+✔ [26/41] Built AgentId.Issue:c.o (4.5s)
+✔ [27/41] Built AgentId (960ms)
+✔ [29/41] Built AgentId.Model:c.o (7.2s)
+✔ [30/41] Built AgentId:c.o (237ms)
+✔ [31/41] Built Acceptance (1.4s)
+✔ [33/41] Built Main (1.7s)
+✔ [35/41] Built AgentId.Example:c.o (2.6s)
+✔ [36/41] Built AgentId.Gate:c.o (5.9s)
+✔ [37/41] Built AgentId.Ledger:c.o (8.3s)
+✔ [38/41] Built Main:c.o (2.2s)
+✔ [39/41] Built Acceptance:c.o (6.0s)
+✔ [40/41] Built «agent-id»:exe (12s)
+✔ [41/41] Built acceptance:exe (17s)
+Build completed successfully (41 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS archived checkpoint continuity
+{"audit":{"checkpoint":"ZaDzg_QFdERZFTM3Vvtdm7VU0TyafYF1_mVdYptcKwI","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"LFJhG_Wt2RlNLKPau-af48ruyMNMZqRmVBJ_9JXE2Og","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+
+added 50 packages in 6s
+
+> webmcp-id@2.0.0 verify
+> npm run build && npm run typecheck && npm test && node dist/cli.js doctor && node dist/cli.js demo
+
+
+> webmcp-id@2.0.0 build
+> tsc
+
+
+> webmcp-id@2.0.0 typecheck
+> tsc --noEmit && tsc -p tests/tsconfig.json
+
+
+> webmcp-id@2.0.0 test
+> vitest run
+
+
+ RUN  v4.1.2 /tmp/tmp.ar8Aef5O5E/project
+
+
+ Test Files  2 passed (2)
+      Tests  50 passed (50)
+   Start at  03:03:25
+   Duration  11.12s (transform 693ms, setup 0ms, import 1.21s, tests 10.42s, environment 0ms)
+
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id
+Build completed successfully (36 jobs).
+npm run build
+
+> webmcp-id@2.0.0 build
+> tsc
+
+node scripts/interop.mjs
+PASS Node delegation, binary operation and approval verified by Lean
+PASS Lean delegation and approval accepted through the Node adapter
+PASS native build and optional client verified with a clean tree
+
+--- STDERR ---
+/tmp/tmp.ar8Aef5O5E/kya.bundle is okay
+
