@@ -1,0 +1,47 @@
+<!-- ue:goal v1 -->
+# Goal: Know Your Agent
+
+**Status:** blocked
+**Phase:** build
+**Current version:** v2.0.0
+**Empty review rounds:** 0
+**Next review:** none
+**Schedule reviews:** no
+**Set:** 2026-12-14
+
+## Objective
+
+Give a receiving tool an enforceable answer to three questions. Which agent is calling, who granted it authority and does that authority still cover this exact action?
+
+## Market map
+
+Directories identify sponsors, workload identity binds keys to running software and access tokens carry permissions. A delegated tool also needs proof tied to a single operation and a current view of spending and cancellation across workers. See the [market comparison](docs/research/market.md) and [design decision](docs/research/decision.md).
+
+## Assumptions
+
+Linux x86-64 is the native target. The optional Node client shares the same Lean decision point. Each tenant and origin has one authoritative ledger. Operators provide identity proofing, authenticated transport, consent, key custody and downstream execution.
+
+## Versions
+
+### v2.0.0 · local evaluation
+
+- [x] Specify the trust model and [eleven acceptance requirements](SPEC.md).
+- [x] Prove delegation and debit properties and exercise the full authorization flow with temporary identities.
+- [x] Test concurrent use, shared limits, cancellation, ordered batches and recovery.
+- [x] Install both packages, run the HTTP demo and exchange signed operations in both directions.
+- [x] Restore the source from a standalone bundle and rebuild in a clean checkout.
+- [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
+
+See the [acceptance record](uat/UAT-LOG.md) and [workflow](WORKFLOW.md).
+
+## Blockers
+
+A current security assessment receipt is required for release. Operator readiness also requires a deployment-specific review of the [operating boundaries](SECURITY.md).
+
+## Review log
+
+The KYA import retained the WebMCP ID 2 contract. A SHA-256 Git history required new evidence associated with KYA's own source revision.
+
+## Work log
+
+- 2026-12-15 — Imported the Lean gate and compatible client. Verified seven acceptance journeys, including a fresh install and recovery of the complete source history.

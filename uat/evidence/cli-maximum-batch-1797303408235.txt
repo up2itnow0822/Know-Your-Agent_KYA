@@ -1,0 +1,73 @@
+COMMAND: bash -c set -euo pipefail
+umask 077
+dir=$(mktemp -d)
+trap 'rm -rf -- "$dir"' EXIT
+(cd .lake/release && sha256sum -c SHA256SUMS)
+tar -xzf .lake/release/webmcp-id-linux-x86_64.tar.gz -C "$dir" agent-id
+cd "$dir"
+db="$dir/decisions.sqlite"
+./agent-id doctor
+cat > policy.json <<'POLICY'
+{"tenant":"demo","version":"r1","audience":"https://report.example","authority":"did:web:issuer.example","rules":[{"action":"read","resource":"report:7","method":"GET","principals":["subject-23"]}]}
+POLICY
+./agent-id init "$db" < policy.json >/dev/null
+for role in authority agent; do
+  name=worker
+  if [[ "$role" == authority ]]; then name=issuer; fi
+  ./agent-id keygen "$name.key" "did:web:$name.example" > "$name.json"
+  jq --arg role "$role" --argjson expiry "$(($(date +%s)+600))" '{identity:.,role:$role,expiresAt:$expiry}' "$name.json" |
+    ./agent-id enroll "$db" > "$name.kid"
+  jq '{kid:.}' "$name.kid" | ./agent-id status "$db" | jq -e --arg role "$role" '.active and .pin.role==$role' >/dev/null
+done
+test "$(stat -c %a "$dir")" = 700
+for name in issuer.key worker.key "$db"; do
+  test -f "$name"
+  test ! -L "$name"
+  test "$(stat -c %a:%u:%h "$name")" = "600:$(id -u):1"
+done
+echo 'PASS owner, mode and link count on two test keys and the private ledger'
+./agent-id audit "$db" > "$dir/initial.json"
+jq '.rules[0] | del(.principals)' policy.json > scope.json
+jq -n --slurpfile holder worker.json --slurpfile scopes scope.json \
+  '{tenant:"demo",audience:"https://report.example",holder:$holder[0],principal:"subject-23",
+    mission:"reporting",calls:64,scopes:$scopes,ttl:600}' |
+    ./agent-id issue issuer.key did:web:issuer.example > grant.json
+for ((i=1; i<=65; i++)); do
+  jq --arg url "https://report.example/7?part=$i" '.+{target:$url,contentType:"application/octet-stream",body:""}' scope.json > op.json
+  ./agent-id challenge "$db" < op.json > challenge.json
+  jq -s '{chain:.[0:1],nonce:.[1],operation:.[2]}' grant.json challenge.json op.json |
+    ./agent-id present worker.key did:web:worker.example > proof.json
+  jq -cs --arg id "view-$i" '{id:$id,presentation:.[0],operation:.[1]}' proof.json op.json >> items.jsonl
+done
+jq -s '.[0:64]' items.jsonl > batch.json
+./agent-id batch "$db" < batch.json > decisions.json
+jq -e --slurpfile expected batch.json 'length==64 and map(.id)==($expected[0]|map(.id)) and
+  all(.[]; .decision.allowed==true and .decision.reason=="allow") and
+  (map(.decision.actor.operation)|unique|length)==64 and
+  (map(.decision.receipt.event.id)|unique|length)==64' decisions.json >/dev/null
+echo 'PASS 64 distinct signed operations, 64 ordered independent allows, 64 unique receipt IDs'
+code=0
+tail -1 items.jsonl | jq 'del(.id)' | ./agent-id authorize "$db" > later.json || code=$?
+test "$code" = 1
+jq -e '.allowed==false and .reason=="exhausted"' later.json >/dev/null
+./agent-id audit-from "$db" < initial.json > final.json
+jq -e '.count==68' final.json >/dev/null
+printf '%s\n' '{"after":0,"limit":100}' | ./agent-id history "$db" > receipts.json
+jq -e 'length==68 and (map(.event.seq)==[range(1;69)]) and
+  all(.[]; keys==["event","hash"] and
+    (.event|keys)==["atTime","id","kind","policy","previous","reason","refs","seq"] and
+    all(.event.refs[]; test("^[A-Za-z0-9_-]{43}$"))) and
+  (map(.event.kind)==(["init","enroll","enroll"] + [range(64)|"allow"] + ["deny"]))' receipts.json >/dev/null
+echo 'PASS final allowance consumed, next request declined, earlier checkpoint verified, 68 receipts match the documented field list'
+EXIT_CODE: 0
+DURATION_MS: 11095
+HEAD_SHA: f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb
+--- STDOUT ---
+webmcp-id-linux-x86_64.tar.gz: OK
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS owner, mode and link count on two test keys and the private ledger
+PASS 64 distinct signed operations, 64 ordered independent allows, 64 unique receipt IDs
+PASS final allowance consumed, next request declined, earlier checkpoint verified, 68 receipts match the documented field list
+
+--- STDERR ---
+

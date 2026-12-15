@@ -1,0 +1,35 @@
+COMMAND: bash scripts/check-release.sh
+EXIT_CODE: 0
+DURATION_MS: 10435
+HEAD_SHA: f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb
+--- STDOUT ---
+webmcp-id-linux-x86_64.tar.gz: OK
+{"audit":{"checkpoint":"dtbLLqoF02O_pXGDI1hNmOhYQemf05Xn-8AI9lCJ-Dg","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"status":"ok"}
+true
+true
+true
+true
+{"status":"ok"}
+[
+  "init",
+  "enroll",
+  "enroll",
+  "enroll",
+  "enroll",
+  "allow",
+  "deny",
+  "revoke"
+]
+{"checkpoint":"q24pbOQ-9VHMMCdDhS9cJCQ_ASSN_0zFUMUF0c-tL98","count":8}
+true
+true
+true
+PASS packaged CLI, four-role reservation, historical checkpoint and two ordered denials
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (687065 us total), 12 batched (111110 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+
+--- STDERR ---
+

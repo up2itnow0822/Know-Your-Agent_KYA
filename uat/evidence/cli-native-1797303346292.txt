@@ -1,0 +1,70 @@
+COMMAND: make release
+EXIT_CODE: 0
+DURATION_MS: 35425
+HEAD_SHA: f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb
+--- STDOUT ---
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [5/41] Built AgentId.Storage (494ms)
+✔ [7/41] Built AgentId.Crypto (471ms)
+✔ [9/41] Built «webmcp-id»/libagentio.static (956ms)
+✔ [11/41] Built AgentId.Crypto:c.o (171ms)
+✔ [12/41] Built AgentId.Storage:c.o (250ms)
+✔ [13/41] Built AgentId.Model (1.3s)
+✔ [15/41] Built AgentId.Wire (788ms)
+✔ [17/41] Built AgentId.Issue (744ms)
+✔ [19/41] Built AgentId.Ledger (941ms)
+✔ [21/41] Built AgentId.Gate (1.4s)
+✔ [23/41] Built AgentId.Wire:c.o (3.1s)
+✔ [24/41] Built AgentId.Example (809ms)
+✔ [25/41] Built AgentId (447ms)
+✔ [28/41] Built AgentId.Ledger:c.o (4.1s)
+✔ [29/41] Built AgentId:c.o (76ms)
+✔ [30/41] Built AgentId.Issue:c.o (4.5s)
+✔ [31/41] Built AgentId.Model:c.o (6.5s)
+✔ [32/41] Built Main (764ms)
+✔ [34/41] Built Acceptance (979ms)
+✔ [36/41] Built AgentId.Example:c.o (2.1s)
+✔ [37/41] Built AgentId.Gate:c.o (4.9s)
+✔ [38/41] Built Main:c.o (1.8s)
+✔ [39/41] Built Acceptance:c.o (3.0s)
+✔ [40/41] Built «agent-id»:exe (12s)
+✔ [41/41] Built acceptance:exe (11s)
+Build completed successfully (41 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS archived checkpoint continuity
+{"audit":{"checkpoint":"5MV2D6taiIoun-fSixin0a56tu6w7mbgyY6lhHmoFfQ","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"wAz3OTWKjjubwAS19d7rJIU_A8uzt4LvTsL9b8n-pYc","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+test "$(uname -sm)" = "Linux x86_64"
+mkdir -p .lake/release
+install -m 0755 -s .lake/build/bin/agent-id .lake/release/agent-id
+.lake/release/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+cp "$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
+cp "$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
+tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS
+
+--- STDERR ---
+
