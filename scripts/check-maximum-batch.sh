@@ -41,17 +41,28 @@ jq -n --slurpfile holder worker.json --slurpfile scopes scope.json \
     mission:"reporting",calls:64,scopes:$scopes,ttl:600}' |
   ./agent-id issue issuer.key did:web:issuer.example > grant.json
 
-# A distinct operation and challenge for each entry isolate exhaustion from reuse.
-for ((i=1; i<=65; i++)); do
-  jq --arg url "https://report.example/7?part=$i" \
-    '.+{target:$url,contentType:"application/octet-stream",body:""}' scope.json > operation.json
-  ./agent-id challenge "$db" < operation.json > challenge.json
-  jq -s '{chain:.[0:1],nonce:.[1],operation:.[2]}' grant.json challenge.json operation.json |
-    ./agent-id present worker.key did:web:worker.example > presentation.json
-  jq -cs --arg id "view-$i" '{id:$id,presentation:.[0],operation:.[1]}' \
-    presentation.json operation.json >> items.jsonl
+# Prepare the 65 real proofs within their 60-second lifetime, even under emulation.
+# The workers only prepare inputs. One ordered batch makes the decisions.
+jq -c 'range(1;66) as $i | .+{target:("https://report.example/7?part="+($i|tostring)),
+  contentType:"application/octet-stream",body:""}' scope.json > operations.jsonl
+mapfile -t operations < operations.jsonl
+grant=$(<grant.json)
+prepare() {
+  local i=$1 op=${operations[$1-1]} nonce presentation
+  nonce=$(./agent-id challenge "$db" <<< "$op")
+  presentation=$(printf '{"chain":[%s],"nonce":%s,"operation":%s}\n' "$grant" "$nonce" "$op" |
+    ./agent-id present worker.key did:web:worker.example)
+  printf '{"id":"view-%d","presentation":%s,"operation":%s}\n' "$i" "$presentation" "$op" > "item-$i.json"
+}
+pids=()
+for worker in 1 2 3 4; do
+  (for ((i=worker; i<=65; i+=4)); do prepare "$i"; done) &
+  pids+=("$!")
 done
-jq -s '.[0:64]' items.jsonl > batch.json
+failed=0
+for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+test "$failed" = 0
+jq -s . item-{1..64}.json > batch.json
 ./agent-id batch "$db" < batch.json > decisions.json
 jq -e --slurpfile expected batch.json '
   length==64 and map(.id)==($expected[0]|map(.id)) and
@@ -60,7 +71,7 @@ jq -e --slurpfile expected batch.json '
   (map(.decision.receipt.event.id)|unique|length)==64' decisions.json >/dev/null
 echo 'PASS 64 distinct signed operations, 64 ordered independent allows, 64 unique receipt IDs'
 
-jq -s '.[64] | del(.id)' items.jsonl > next.json
+jq 'del(.id)' item-65.json > next.json
 code=0
 ./agent-id authorize "$db" < next.json > denied.json || code=$?
 test "$code" = 1

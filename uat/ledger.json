@@ -241,6 +241,120 @@
         "REQ-011"
       ],
       "summary": "Ran the complete documented build inside the extracted Linux package, then exercised the rebuilt package with its included check script."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-1797304657880.txt",
+      "evidence_sha256": "1ccc5cddf45cb9f7da4618f6239d1d1149ab046a31bc8ed8075eb52339d09316",
+      "head_sha": "f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b",
+      "id": "UAT-01",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797304970.509682,
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Lean checked six theorems. The native suite passed known answers, ten scenarios and the reservation demo."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-web-1797304810594.txt",
+      "evidence_sha256": "2b441c53d59cfe1069225b2d1c9e7ceccc2016d4984cb00c60b331f088f31222",
+      "head_sha": "f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b",
+      "id": "UAT-02",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797304970.525866,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-007"
+      ],
+      "summary": "All 50 client tests passed. The HTTP demo returned 200 on first use, 403 for repeated proof and 403 after withdrawal."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-interop-1797304832199.txt",
+      "evidence_sha256": "9baeab1c42c3ec0d50b2a44ae09225b69864250af379cffffbd92d332cda13e9",
+      "head_sha": "f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b",
+      "id": "UAT-03",
+      "journey": "interop",
+      "outcome": "PASS",
+      "recorded_at": 1797304970.5417721,
+      "req_ids": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-009"
+      ],
+      "summary": "The Lean and Node clients agreed on the binary operation digest, delegated messages and separate approval."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-package-1797304864517.txt",
+      "evidence_sha256": "a111a6137a04addda0c61a75275e8a50a37d9b7b9317d7807fa4f723a7fdbeb6",
+      "head_sha": "f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b",
+      "id": "UAT-04",
+      "journey": "package",
+      "outcome": "PASS",
+      "recorded_at": 1797304970.557424,
+      "req_ids": [
+        "REQ-007"
+      ],
+      "summary": "A fresh npm consumer installed its own TypeScript compiler and Node types, checked both notices, imports and guide, then ran the doctor and HTTP demo against the packaged CLI."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-recovery-1797304734150.txt",
+      "evidence_sha256": "c6edcb2d15ccf198a7e76fb49d477624575fa0bafc6afbe6db89c75c6edea55d",
+      "head_sha": "f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b",
+      "id": "UAT-05",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797304970.5739388,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Verified native package notices, checksums, both guides, independent allowances and checkpoint continuity across a 33-event restore."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-maximum-batch-1797304945192.txt",
+      "evidence_sha256": "03aa9e811feeff253eb8368a6c46ebc7845d420be18d6399faad7cd9bb84724e",
+      "head_sha": "f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b",
+      "id": "UAT-06",
+      "journey": "native",
+      "outcome": "FAIL",
+      "recorded_at": 1797304970.590436,
+      "req_ids": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Under concurrent x86-64 emulation the serial batch setup took longer than the 60-second challenge lifetime."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-candidate-1797304851239.txt",
+      "evidence_sha256": "56883925ad26173e12314ff6256995901dcfc713da35aff74aa9c75afb28e72a",
+      "head_sha": "f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b",
+      "id": "UAT-07",
+      "journey": "recovery",
+      "outcome": "FAIL",
+      "recorded_at": 1797304970.610454,
+      "req_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009"
+      ],
+      "summary": "Local candidate assembly stopped at the maximum-batch check under emulation. No partial kit was retained."
     }
   ],
   "created_at": 1797303310.7103016,

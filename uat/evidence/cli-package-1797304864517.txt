@@ -1,0 +1,14 @@
+COMMAND: docker exec -w /build kya-test-f38ee07c7a0e bash -ec set -o pipefail; umask 077; test "$(git rev-parse HEAD)" = "$EXPECT"; echo "Restored $EXPECT"; WEBMCP_AGENT_ID="$PWD/.lake/release/agent-id" npm run test:package -- --retain
+EXIT_CODE: 0
+DURATION_MS: 32269
+HEAD_SHA: f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b
+--- STDOUT ---
+Restored f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b
+
+> webmcp-id@2.0.0 test:package
+> node scripts/package-check.mjs --retain
+
+{"archive":"webmcp-id-2.0.0.tgz","guide":"node","imports":["require","esm","typescript","legacy"],"doctor":{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.24.0"},"demo":{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}}
+
+--- STDERR ---
+
