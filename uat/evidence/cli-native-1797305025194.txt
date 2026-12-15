@@ -1,0 +1,62 @@
+COMMAND: docker exec -w /build kya-test-1f4f4ae5475d bash -ec set -o pipefail; umask 077; test "$(git rev-parse HEAD)" = "$EXPECT"; echo "Restored $EXPECT"; make check
+EXIT_CODE: 0
+DURATION_MS: 36900
+HEAD_SHA: 1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+--- STDOUT ---
+Restored 1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [5/41] Built «webmcp-id»/libagentio.static (2.1s)
+✔ [7/41] Built AgentId.Storage (1.5s)
+✔ [9/41] Built AgentId.Crypto (1.5s)
+✔ [11/41] Built AgentId.Storage:c.o (730ms)
+✔ [12/41] Built AgentId.Crypto:c.o (667ms)
+✔ [13/41] Built AgentId.Model (3.3s)
+✔ [15/41] Built AgentId.Wire (2.2s)
+✔ [17/41] Built AgentId.Model:c.o (3.5s)
+✔ [18/41] Built AgentId.Wire:c.o (1.0s)
+✔ [19/41] Built AgentId.Issue (2.3s)
+✔ [21/41] Built AgentId.Ledger (2.7s)
+✔ [23/41] Built AgentId.Issue:c.o (2.3s)
+✔ [24/41] Built AgentId.Gate (2.4s)
+✔ [26/41] Built AgentId.Ledger:c.o (3.1s)
+✔ [27/41] Built AgentId (1.0s)
+✔ [29/41] Built AgentId:c.o (487ms)
+✔ [30/41] Built AgentId.Example (1.9s)
+✔ [32/41] Built AgentId.Gate:c.o (2.7s)
+✔ [33/41] Built AgentId.Example:c.o (1.6s)
+✔ [34/41] Built Main (2.3s)
+✔ [36/41] Built Acceptance (2.3s)
+✔ [38/41] Built Main:c.o (1.9s)
+✔ [39/41] Built Acceptance:c.o (2.9s)
+✔ [40/41] Built «agent-id»:exe (8.1s)
+✔ [41/41] Built acceptance:exe (8.1s)
+Build completed successfully (41 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS archived checkpoint continuity
+{"audit":{"checkpoint":"x0HDJqGEofYUbESOrUj8wPRTyvUufXVvJ_cvOFew0sc","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"yTOBIJD3TF2ON2qHL64N8omJ5jYIWLC9BSNqJuBTYqA","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+
+--- STDERR ---
+

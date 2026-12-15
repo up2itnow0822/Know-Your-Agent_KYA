@@ -1,0 +1,19 @@
+COMMAND: docker exec -w /build kya-test-1f4f4ae5475d bash -ec set -o pipefail; umask 077; test "$(git rev-parse HEAD)" = "$EXPECT"; echo "Restored $EXPECT"; make interop
+EXIT_CODE: 0
+DURATION_MS: 15816
+HEAD_SHA: 1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+--- STDOUT ---
+Restored 1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id
+Build completed successfully (36 jobs).
+npm run build
+
+> webmcp-id@2.0.0 build
+> tsc
+
+node scripts/interop.mjs
+PASS Node delegation, binary operation and approval verified by Lean
+PASS Lean delegation and approval accepted through the Node adapter
+
+--- STDERR ---
+

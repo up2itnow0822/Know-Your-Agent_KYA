@@ -1,0 +1,100 @@
+COMMAND: docker exec -w /build kya-test-1f4f4ae5475d bash -ec set -o pipefail; umask 077; test "$(git rev-parse HEAD)" = "$EXPECT"; echo "Restored $EXPECT"; bash scripts/check-rebuild.sh
+EXIT_CODE: 0
+DURATION_MS: 75183
+HEAD_SHA: 1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+--- STDOUT ---
+Restored 1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+webmcp-id-linux-x86_64.tar.gz: OK
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [5/41] Built «webmcp-id»/libagentio.static (1.3s)
+✔ [7/41] Built AgentId.Storage (969ms)
+✔ [9/41] Built AgentId.Crypto (956ms)
+✔ [11/41] Built AgentId.Crypto:c.o (438ms)
+✔ [12/41] Built AgentId.Storage:c.o (489ms)
+✔ [13/41] Built AgentId.Model (1.0s)
+✔ [15/41] Built AgentId.Wire (1.4s)
+✔ [17/41] Built AgentId.Model:c.o (2.2s)
+✔ [18/41] Built AgentId.Issue (1.4s)
+✔ [20/41] Built AgentId.Wire:c.o (1.3s)
+✔ [21/41] Built AgentId.Ledger (1.5s)
+✔ [23/41] Built AgentId.Issue:c.o (1.6s)
+✔ [24/41] Built AgentId.Gate (1.6s)
+✔ [26/41] Built AgentId.Ledger:c.o (2.2s)
+✔ [27/41] Built AgentId (616ms)
+✔ [29/41] Built AgentId:c.o (381ms)
+✔ [30/41] Built AgentId.Example (1.3s)
+✔ [32/41] Built AgentId.Gate:c.o (1.7s)
+✔ [33/41] Built AgentId.Example:c.o (996ms)
+✔ [34/41] Built Main (1.3s)
+✔ [36/41] Built Acceptance (1.3s)
+✔ [38/41] Built Main:c.o (1.3s)
+✔ [39/41] Built Acceptance:c.o (1.9s)
+✔ [40/41] Built «agent-id»:exe (4.8s)
+✔ [41/41] Built acceptance:exe (4.6s)
+Build completed successfully (41 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS archived checkpoint continuity
+{"audit":{"checkpoint":"2rotGN0mt271_zlqCUc_SNlr4XCNTSuk0ChQAFoTdlk","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"F4Zc-Kbipt9_J6Fv8IOQGJmv_dEq9TfonVQZSnYH4us","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+test "$(uname -sm)" = "Linux x86_64"
+mkdir -p .lake/release
+install -m 0755 -s .lake/build/bin/agent-id .lake/release/agent-id
+.lake/release/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+cp "$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
+cp "$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
+tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS
+webmcp-id-linux-x86_64.tar.gz: OK
+{"audit":{"checkpoint":"ZLdnsTwGUC2OM8rU7m7Z1waSkOBoDhLlAfCyQfsMZ9M","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"status":"ok"}
+true
+true
+true
+true
+{"status":"ok"}
+[
+  "init",
+  "enroll",
+  "enroll",
+  "enroll",
+  "enroll",
+  "allow",
+  "deny",
+  "revoke"
+]
+{"checkpoint":"WxRXBs1j-7tquVxmS22aLskWipwjwUCnl9XgVImmslo","count":8}
+true
+true
+true
+PASS packaged CLI, four-role reservation, historical checkpoint and two ordered denials
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (4932509 us total), 12 batched (451753 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+PASS rebuilt and checked the native package from its extracted contents
+
+--- STDERR ---
+

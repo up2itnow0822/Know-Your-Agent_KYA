@@ -1,0 +1,281 @@
+COMMAND: docker exec -w /proof kya-test-1f4f4ae5475d bash -ec set -o pipefail; umask 077; test "$(git rev-parse HEAD)" = "$EXPECT"; echo "Restored $EXPECT"; make candidate && cd ".lake/release/candidates/$EXPECT" && sha256sum -c SHA256SUMS && cp COMMIT SHA256SUMS kya.bundle webmcp-id-*.tgz webmcp-id-linux-x86_64.tar.gz /out/
+EXIT_CODE: 0
+DURATION_MS: 345319
+HEAD_SHA: 1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+--- STDOUT ---
+Restored 1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+bash scripts/source-bundle.sh
+The bundle contains this ref:
+1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha256
+PASS restored clean SHA-256 source from .lake/release/source/1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f/kya.bundle
+bash scripts/check-candidate.sh
+COMMIT: OK
+kya.bundle: OK
+make[1]: Entering directory '/proof/.lake/release/candidates/.build.3xPnwXOK/restored'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [5/41] Built «webmcp-id»/libagentio.static (2.0s)
+✔ [7/41] Built AgentId.Storage (1.3s)
+✔ [9/41] Built AgentId.Crypto (1.3s)
+✔ [11/41] Built AgentId.Crypto:c.o (607ms)
+✔ [12/41] Built AgentId.Storage:c.o (685ms)
+✔ [13/41] Built AgentId.Model (3.2s)
+✔ [15/41] Built AgentId.Wire (2.1s)
+✔ [17/41] Built AgentId.Model:c.o (3.4s)
+✔ [18/41] Built AgentId.Wire:c.o (1.9s)
+✔ [19/41] Built AgentId.Issue (1.0s)
+✔ [21/41] Built AgentId.Ledger (2.2s)
+✔ [23/41] Built AgentId.Issue:c.o (2.7s)
+✔ [24/41] Built AgentId.Gate (2.6s)
+✔ [26/41] Built AgentId (667ms)
+✔ [28/41] Built AgentId.Ledger:c.o (3.2s)
+✔ [29/41] Built AgentId:c.o (556ms)
+✔ [30/41] Built AgentId.Example (1.9s)
+✔ [32/41] Built AgentId.Gate:c.o (2.7s)
+✔ [33/41] Built AgentId.Example:c.o (1.6s)
+✔ [34/41] Built Main (1.8s)
+✔ [36/41] Built Acceptance (2.0s)
+✔ [38/41] Built Main:c.o (2.1s)
+✔ [39/41] Built Acceptance:c.o (3.1s)
+✔ [40/41] Built «agent-id»:exe (8.2s)
+✔ [41/41] Built acceptance:exe (7.4s)
+Build completed successfully (41 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS archived checkpoint continuity
+{"audit":{"checkpoint":"HMfoLTBxcb6vajrMJwFZzOPofaRTi-vpeoK2DRyPRwA","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"BSAMs26IYjolh-zGPwpjbduJ3tjx5YpqoCQRF8YU-cQ","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+test "$(uname -sm)" = "Linux x86_64"
+mkdir -p .lake/release
+install -m 0755 -s .lake/build/bin/agent-id .lake/release/agent-id
+.lake/release/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+cp "$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
+cp "$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
+tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS
+make[1]: Leaving directory '/proof/.lake/release/candidates/.build.3xPnwXOK/restored'
+make[1]: Entering directory '/proof/.lake/release/candidates/.build.3xPnwXOK/restored'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id
+Build completed successfully (36 jobs).
+bash scripts/exercise.sh
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (6471335 us total), 12 batched (743862 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+make[1]: Leaving directory '/proof/.lake/release/candidates/.build.3xPnwXOK/restored'
+webmcp-id-linux-x86_64.tar.gz: OK
+{"audit":{"checkpoint":"AEnwgBCrZiwOpdt9Rm8r8-YSM24lU4Fb8kH2zpL0Ty4","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"status":"ok"}
+true
+true
+true
+true
+{"status":"ok"}
+[
+  "init",
+  "enroll",
+  "enroll",
+  "enroll",
+  "enroll",
+  "allow",
+  "deny",
+  "revoke"
+]
+{"checkpoint":"K5Y9bk4AZJQ15LbtbaUJMEa5hjbpk7E6qX-yTEqYQoM","count":8}
+true
+true
+true
+PASS packaged CLI, four-role reservation, historical checkpoint and two ordered denials
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (6779100 us total), 12 batched (570838 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+webmcp-id-linux-x86_64.tar.gz: OK
+PASS 64 distinct signed operations, 64 ordered independent allows, 64 unique receipt IDs
+PASS exhaustion on request 65, earlier checkpoint verified, 68 ordered audit events
+webmcp-id-linux-x86_64.tar.gz: OK
+make[1]: Entering directory '/tmp/tmp.OJRT6MUwpo'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [4/41] Built AgentId.Storage (1.3s)
+✔ [7/41] Built AgentId.Storage:c.o (526ms)
+✔ [8/41] Built «webmcp-id»/libagentio.static (1.3s)
+✔ [10/41] Built AgentId.Crypto (879ms)
+✔ [12/41] Built AgentId.Model (2.4s)
+✔ [14/41] Built AgentId.Crypto:c.o (414ms)
+✔ [15/41] Built AgentId.Wire (1.5s)
+✔ [17/41] Built AgentId.Model:c.o (2.2s)
+✔ [18/41] Built AgentId.Wire:c.o (1.4s)
+✔ [19/41] Built AgentId.Issue (1.4s)
+✔ [21/41] Built AgentId.Ledger (1.6s)
+✔ [23/41] Built AgentId.Issue:c.o (1.6s)
+✔ [24/41] Built AgentId.Gate (1.6s)
+✔ [26/41] Built AgentId.Ledger:c.o (2.1s)
+✔ [27/41] Built AgentId (602ms)
+✔ [29/41] Built AgentId:c.o (364ms)
+✔ [30/41] Built AgentId.Example (1.3s)
+✔ [32/41] Built AgentId.Gate:c.o (1.8s)
+✔ [33/41] Built AgentId.Example:c.o (980ms)
+✔ [34/41] Built Main (1.2s)
+✔ [36/41] Built Acceptance (1.3s)
+✔ [38/41] Built Main:c.o (1.3s)
+✔ [39/41] Built Acceptance:c.o (1.9s)
+✔ [40/41] Built «agent-id»:exe (5.2s)
+✔ [41/41] Built acceptance:exe (5.2s)
+Build completed successfully (41 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS archived checkpoint continuity
+{"audit":{"checkpoint":"MIMgyp09cppFJahBq7Bu-9g85yIecBsfbO4n5jsxxoI","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"jglpZVJ9s1-BCuft5lBydj5js1lxtIMYzKZ0KmW4J8Y","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+test "$(uname -sm)" = "Linux x86_64"
+mkdir -p .lake/release
+install -m 0755 -s .lake/build/bin/agent-id .lake/release/agent-id
+.lake/release/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+cp "$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
+cp "$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
+tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS
+make[1]: Leaving directory '/tmp/tmp.OJRT6MUwpo'
+webmcp-id-linux-x86_64.tar.gz: OK
+{"audit":{"checkpoint":"rEjubYC5xjjIiaRrG5wYfMCfvnOHXF0i_GhgLfdfTEw","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"status":"ok"}
+true
+true
+true
+true
+{"status":"ok"}
+[
+  "init",
+  "enroll",
+  "enroll",
+  "enroll",
+  "enroll",
+  "allow",
+  "deny",
+  "revoke"
+]
+{"checkpoint":"4HJNR1Aw-zFOe5WT4WFc3AgergugRMaH_yg_4Cr46Ew","count":8}
+true
+true
+true
+PASS packaged CLI, four-role reservation, historical checkpoint and two ordered denials
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (5186038 us total), 12 batched (448828 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+PASS rebuilt and checked the native package from its extracted contents
+
+added 50 packages in 1s
+
+> webmcp-id@2.0.0 verify
+> npm run build && npm run typecheck && npm test && node dist/cli.js doctor && node dist/cli.js demo
+
+
+> webmcp-id@2.0.0 build
+> tsc
+
+
+> webmcp-id@2.0.0 typecheck
+> tsc --noEmit && tsc -p tests/tsconfig.json
+
+
+> webmcp-id@2.0.0 test
+> vitest run
+
+
+ RUN  v4.1.2 /proof/.lake/release/candidates/.build.3xPnwXOK/restored
+
+ ✓ tests/identity.test.ts (19 tests) 182ms
+ ✓ tests/compat.test.ts (31 tests) 32923ms
+   ✓ requires review, accepts the approved request once and verifies the checkpoint  4831ms
+   ✓ reopens the native ledger without resetting the allowance  5136ms
+   ✓ withdraws queued work despite an earlier approval  3130ms
+   ✓ honors key retirement even when public material is cached  3581ms
+   ✓ resets outstanding challenges on policy change  3190ms
+   ✓ binds the server-selected query before spending  3296ms
+   ✓ refuses authorization after close  2411ms
+   ✓ returns ordered native decisions while using one shared ledger per batch  3238ms
+   ✓ verifies a prior audit prefix after a new decision  4022ms
+
+ Test Files  2 passed (2)
+      Tests  50 passed (50)
+   Start at  03:27:37
+   Duration  33.95s (transform 549ms, setup 0ms, import 732ms, tests 33.11s, environment 0ms)
+
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.24.0"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+make[1]: Entering directory '/proof/.lake/release/candidates/.build.3xPnwXOK/restored'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id
+Build completed successfully (36 jobs).
+npm run build
+
+> webmcp-id@2.0.0 build
+> tsc
+
+node scripts/interop.mjs
+PASS Node delegation, binary operation and approval verified by Lean
+PASS Lean delegation and approval accepted through the Node adapter
+make[1]: Leaving directory '/proof/.lake/release/candidates/.build.3xPnwXOK/restored'
+
+> webmcp-id@2.0.0 test:package
+> node scripts/package-check.mjs --retain
+
+{"archive":"webmcp-id-2.0.0.tgz","guide":"node","imports":["require","esm","typescript","legacy"],"doctor":{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.24.0"},"demo":{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}}
+webmcp-id-linux-x86_64.tar.gz: OK
+COMMIT: OK
+kya.bundle: OK
+webmcp-id-linux-x86_64.tar.gz: OK
+webmcp-id-2.0.0.tgz: OK
+PASS verified candidate at /proof/.lake/release/candidates/1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f
+COMMIT: OK
+kya.bundle: OK
+webmcp-id-linux-x86_64.tar.gz: OK
+webmcp-id-2.0.0.tgz: OK
+
+--- STDERR ---
+.lake/release/source/.build.h0ltfgmh/1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f/kya.bundle is okay
+

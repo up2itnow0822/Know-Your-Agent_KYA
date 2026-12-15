@@ -30,7 +30,7 @@ Linux x86-64 is the native target. The optional Node client shares the same Lean
 - [x] Test concurrent use, shared limits, cancellation, ordered batches and recovery.
 - [x] Install both packages, run the HTTP demo and exchange signed operations in both directions.
 - [x] Restore the source from a standalone bundle and rebuild in a clean checkout.
-- [ ] Retain the tested Linux and npm archives with the matching source history and verify recovery using `make candidate`.
+- [x] Retain the tested Linux and npm archives with the matching source history and verify recovery using `make candidate`.
 - [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 See the [acceptance record](uat/UAT-LOG.md) and [workflow](WORKFLOW.md).
@@ -49,3 +49,4 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 
 - 2026-12-15 — Imported the Lean gate and compatible client. Verified seven acceptance journeys, including a fresh install and recovery of the complete source history.
 - 2026-12-15 — Included the release check in the native package and added an eighth test to rebuild from the extracted archive.
+- 2026-12-15 — Restored the downloaded [Linux build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/49454551108) and verified both packages. Repeated all eight journeys offline on `1f4f4ae5475d` after fixing the batch test timing. Release assessment remains open.

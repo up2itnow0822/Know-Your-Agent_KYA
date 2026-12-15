@@ -355,6 +355,134 @@
         "REQ-009"
       ],
       "summary": "Local candidate assembly stopped at the maximum-batch check under emulation. No partial kit was retained."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-1797305025194.txt",
+      "evidence_sha256": "29e380628e80613fe1a783fe6ed3472b442b725d65ea9f67ec34613796b8a217",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "id": "UAT-01",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797305338.458705,
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Lean checked six theorems. The native suite passed known answers, ten scenarios and the reservation demo."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-web-1797305176238.txt",
+      "evidence_sha256": "ea4c6bbbb7c93eb915227aeee9d359e7e8d787009567a1de93a420de7dce3fe0",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "id": "UAT-02",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797305338.470336,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-007"
+      ],
+      "summary": "All 50 client tests passed. The HTTP demo returned 200 on first use, 403 for repeated proof and 403 after withdrawal."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-interop-1797305192107.txt",
+      "evidence_sha256": "0523b95188695971775adc3f7220a3e057b18eb5d1fc9fc2f544539c95d38f5a",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "id": "UAT-03",
+      "journey": "interop",
+      "outcome": "PASS",
+      "recorded_at": 1797305338.4828212,
+      "req_ids": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-009"
+      ],
+      "summary": "The Lean and Node clients agreed on the binary operation digest, delegated messages and separate approval."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-package-1797305213001.txt",
+      "evidence_sha256": "18acfe020275ba2b43fc4d85ccbab758491c0f97ff01d36339bb54a8ce5ec9c4",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "id": "UAT-04",
+      "journey": "package",
+      "outcome": "PASS",
+      "recorded_at": 1797305338.4946282,
+      "req_ids": [
+        "REQ-007"
+      ],
+      "summary": "A fresh npm consumer installed its own TypeScript compiler and Node types, checked both notices, imports and guide, then ran the doctor and HTTP demo against the packaged CLI."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-recovery-1797305102407.txt",
+      "evidence_sha256": "a5bdd590b2b106aa44e1024e5db7af6e232798b1406468a973b5f3731f3b03b9",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "id": "UAT-05",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797305338.506356,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Verified native package notices, checksums, both guides, independent allowances and checkpoint continuity across a 33-event restore."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-maximum-batch-1797305233929.txt",
+      "evidence_sha256": "b5c7dbe6ddb57a3ac7d3a167b413c9bc90a9e78e01966de46e0471e4229f8e27",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "id": "UAT-06",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797305338.519041,
+      "req_ids": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "The packaged executable allowed 64 ordered requests, refused the next for exhaustion and verified the earlier checkpoint across 68 events."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-candidate-1797305333616.txt",
+      "evidence_sha256": "8c9774ea9a00cfd8c4104ae0026cc2e7a8e5c66998ccf127495ecea1c775784a",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "id": "UAT-07",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797305338.5310662,
+      "req_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009"
+      ],
+      "summary": "Built both packages in a clean clone restored from the retained Git bundle. Verified the commit, both archives and source checksums."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-rebuild-1797305309161.txt",
+      "evidence_sha256": "b1375960125995ad139e5d51473679fb2c8977e1c5a699390032321f078f3c84",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "id": "UAT-08",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797305338.543194,
+      "req_ids": [
+        "REQ-008",
+        "REQ-011"
+      ],
+      "summary": "Rebuilt the native distribution from its extracted source and ran its packaged verification script through the 33-event recovery check."
     }
   ],
   "created_at": 1797303310.7103016,
@@ -364,6 +492,12 @@
       "description": "Include the documented release check in the native archive, list the build prerequisites and compare all three bundled scripts with source.",
       "head_sha": "c8c8efa096923b54543d96e45ded7f2d58192b3763977c166f5864c9693789f3",
       "recorded_at": 1797303728.49473
+    },
+    {
+      "check_id": "UAT-06",
+      "description": "Prepare the 65 distinct signed requests with four workers to stay within the 60-second challenge lifetime under x86-64 emulation. Preserve ordered decision processing and real time checks.",
+      "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
+      "recorded_at": 1797304988.209879
     }
   ],
   "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
@@ -374,7 +508,7 @@
     "package",
     "recovery"
   ],
-  "last_fix_at": 1797303728.49473,
+  "last_fix_at": 1797304988.209879,
   "schema": "anvil.uat.v1",
   "title": "Know Your Agent (KYA) 2.0.0"
 }

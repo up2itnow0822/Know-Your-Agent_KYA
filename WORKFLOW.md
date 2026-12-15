@@ -6,7 +6,9 @@ The KYA 2.0.0 candidate is for local evaluation. Its [Anvil acceptance log](uat/
 
 KYA starts from the Apache-2.0 repository's initial commit. Its first product commit, `f4cdd70ad215`, imports WebMCP ID 2 from the SHA-1 development revision `1c51a2a79dc211c9e74c5a8f381ee67fdbcb7fd7`. The source repository remains archived. KYA uses SHA-256 Git objects, so the old commit IDs and acceptance receipts belong to the source project. All 35 Lean, C, TypeScript and test files were compared byte for byte on import.
 
-The [MIT notice](LICENSE-MIT) accompanies the original work. Both package checks compare the shipped notices against the repository copies. A follow-up check identified a missing verification script in the native archive. Commit `c8c8efa09692` includes that script and verifies all three packaged scripts against their sources. The final acceptance run covers this corrected revision.
+The [MIT notice](LICENSE-MIT) accompanies the original work. Both package checks compare the shipped notices against the repository copies. A follow-up check identified a missing verification script in the native archive. Commit `c8c8efa09692` includes that script and verifies all three packaged scripts against their sources.
+
+The first local candidate run under x86-64 emulation exceeded the 60-second challenge window during serial batch preparation. Commit `1f4f4ae5475d` uses four workers to prepare inputs and one ordered batch to make decisions. The ledger preserves the failures and the eight fresh passes on that revision. Both the offline run and [GitHub build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/49454551108) produced recoverable source bundles with the same tree and byte-identical npm packages.
 
 ## Reproduce the checks
 
