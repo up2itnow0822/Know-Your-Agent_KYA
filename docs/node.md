@@ -15,6 +15,8 @@ npx webmcp-id demo
 
 Use the actual absolute path. Alternatively, pass `{ binary: '/absolute/path/to/agent-id' }` as the third argument to `new AgentGate`. In a source checkout the default path is `.lake/build/bin/agent-id` relative to the repository root. The package never searches the current directory or PATH for a command. Keep the path, environment variables and database under administrative control.
 
+For a TypeScript project, install the compiler and Node.js declarations with `npm install --save-dev typescript@5.9 @types/node@24`. If your TypeScript configuration lists `types`, include `node`. The consumer test compiles against those locally installed declarations with strict checking and NodeNext modules.
+
 The demo uses disposable keys and a local HTTP listener. It expects `[200,403,403]` for the initial lookup, repeat request and queued work after cancellation. The signed audience represents the origin that a trusted gateway would route to that handler. Use authenticated transport in production.
 
 ## First decision

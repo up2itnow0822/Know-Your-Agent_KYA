@@ -1,0 +1,120 @@
+COMMAND: docker exec -w /proof kya-test-f38ee07c7a0e bash -ec set -o pipefail; umask 077; test "$(git rev-parse HEAD)" = "$EXPECT"; echo "Restored $EXPECT"; make candidate && cd ".lake/release/candidates/$EXPECT" && sha256sum -c SHA256SUMS && cp COMMIT SHA256SUMS kya.bundle webmcp-id-*.tgz webmcp-id-linux-x86_64.tar.gz /out/
+EXIT_CODE: 2
+DURATION_MS: 231502
+HEAD_SHA: f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b
+--- STDOUT ---
+Restored f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b
+bash scripts/source-bundle.sh
+The bundle contains this ref:
+f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha256
+PASS restored clean SHA-256 source from .lake/release/source/f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b/kya.bundle
+bash scripts/check-candidate.sh
+COMMIT: OK
+kya.bundle: OK
+make[1]: Entering directory '/proof/.lake/release/candidates/.build.pOpbtKXu/restored'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [5/41] Built «webmcp-id»/libagentio.static (1.0s)
+✔ [7/41] Built AgentId.Storage (1.5s)
+✔ [9/41] Built AgentId.Crypto (1.5s)
+✔ [11/41] Built AgentId.Crypto:c.o (640ms)
+✔ [12/41] Built AgentId.Storage:c.o (700ms)
+✔ [13/41] Built AgentId.Model (3.2s)
+✔ [15/41] Built AgentId.Wire (2.7s)
+✔ [17/41] Built AgentId.Model:c.o (3.6s)
+✔ [18/41] Built AgentId.Wire:c.o (1.9s)
+✔ [19/41] Built AgentId.Issue (2.2s)
+✔ [21/41] Built AgentId.Ledger (2.5s)
+✔ [23/41] Built AgentId.Issue:c.o (2.2s)
+✔ [24/41] Built AgentId.Gate (2.3s)
+✔ [26/41] Built AgentId.Ledger:c.o (3.2s)
+✔ [27/41] Built AgentId (1.2s)
+✔ [29/41] Built AgentId:c.o (538ms)
+✔ [30/41] Built AgentId.Example (2.4s)
+✔ [32/41] Built AgentId.Gate:c.o (2.8s)
+✔ [33/41] Built AgentId.Example:c.o (1.1s)
+✔ [34/41] Built Main (1.8s)
+✔ [36/41] Built Acceptance (1.9s)
+✔ [38/41] Built Main:c.o (2.2s)
+✔ [39/41] Built Acceptance:c.o (2.0s)
+✔ [40/41] Built «agent-id»:exe (7.3s)
+✔ [41/41] Built acceptance:exe (7.5s)
+Build completed successfully (41 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS archived checkpoint continuity
+{"audit":{"checkpoint":"tND7ORqcZiOrrVaOnrrTGqEmQ1B0h9_Drvq-wH4BdPo","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"CXTOqOm-nJij4gkpKns7RzJZS9BVg5cWmC_80fzXlC0","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+test "$(uname -sm)" = "Linux x86_64"
+mkdir -p .lake/release
+install -m 0755 -s .lake/build/bin/agent-id .lake/release/agent-id
+.lake/release/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+cp "$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
+cp "$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
+tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS
+make[1]: Leaving directory '/proof/.lake/release/candidates/.build.pOpbtKXu/restored'
+make[1]: Entering directory '/proof/.lake/release/candidates/.build.pOpbtKXu/restored'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id
+Build completed successfully (36 jobs).
+bash scripts/exercise.sh
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (6529561 us total), 12 batched (734142 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+make[1]: Leaving directory '/proof/.lake/release/candidates/.build.pOpbtKXu/restored'
+webmcp-id-linux-x86_64.tar.gz: OK
+{"audit":{"checkpoint":"B5kXhuWJ30NDbq1K5DilTntoZfwZlkWh0T1mJ5TLTOg","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"status":"ok"}
+true
+true
+true
+true
+{"status":"ok"}
+[
+  "init",
+  "enroll",
+  "enroll",
+  "enroll",
+  "enroll",
+  "allow",
+  "deny",
+  "revoke"
+]
+{"checkpoint":"I43NerZ51vQ6Q47bi99wlE3KPW6G1j7-3ks8bzDnCsE","count":8}
+true
+true
+true
+PASS packaged CLI, four-role reservation, historical checkpoint and two ordered denials
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (6735674 us total), 12 batched (845550 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+webmcp-id-linux-x86_64.tar.gz: OK
+
+--- STDERR ---
+.lake/release/source/.build.8qinip08/f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b/kya.bundle is okay
+make: *** [Makefile:37: candidate] Error 1
+

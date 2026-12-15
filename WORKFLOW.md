@@ -6,7 +6,9 @@ The KYA 2.0.0 candidate is for local evaluation. Its [Anvil acceptance log](uat/
 
 KYA starts from the Apache-2.0 repository's initial commit. Its first product commit, `f4cdd70ad215`, imports WebMCP ID 2 from the SHA-1 development revision `1c51a2a79dc211c9e74c5a8f381ee67fdbcb7fd7`. The source repository remains archived. KYA uses SHA-256 Git objects, so the old commit IDs and acceptance receipts belong to the source project. All 35 Lean, C, TypeScript and test files were compared byte for byte on import.
 
-The [MIT notice](LICENSE-MIT) accompanies the original work. Both package checks compare the shipped notices against the repository copies. A follow-up check identified a missing verification script in the native archive. Commit `c8c8efa09692` includes that script and verifies all three packaged scripts against their sources. The final acceptance run covers this corrected revision.
+The [MIT notice](LICENSE-MIT) accompanies the original work. Both package checks compare the shipped notices against the repository copies. A follow-up check identified a missing verification script in the native archive. Commit `c8c8efa09692` includes that script and verifies all three packaged scripts against their sources.
+
+The first local candidate run under x86-64 emulation exceeded the 60-second challenge window during serial batch preparation. Commit `1f4f4ae5475d` uses four workers to prepare inputs and one ordered batch to make decisions. The ledger preserves the failures and the eight fresh passes on that revision. Both the offline run and [GitHub build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/49454551108) produced recoverable source bundles with the same tree and byte-identical npm packages.
 
 ## Reproduce the checks
 
@@ -23,4 +25,12 @@ Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with
 | UAT-07 | A complete Git bundle cloned with the same SHA-256 revision and a clean tree after rebuilding |
 | UAT-08 | A native build and release check run entirely from the extracted Linux archive |
 
-GitHub's required `build` job runs the native and client checks on pull requests. Use Anvil's release preflight separately on the proposed release revision. Keep independent assessment, the [deployment checklist](SECURITY.md) and [rollback plan](docs/migration.md) in the release decision.
+## Candidate recovery
+
+The required GitHub `build` job runs `make candidate` on Linux x86-64 with full Git history. On pull requests GitHub tests the merge revision. On pushes to main it tests the resulting commit. Each successful run retains a kit for 14 days. Use the [recovery instructions](README.md#verify-a-complete-candidate) and keep a separate copy for long-term retention.
+
+- `make source-bundle` verifies a full Git history in a fresh clone and stores it in `.lake/release/source/<commit>/`. Review what has been committed before sharing history. Filename checks cover common key and database extensions only.
+- `make candidate` runs the native and client checks in a clone from that bundle. It runs `scripts/check-maximum-batch.sh` on the packaged CLI, `scripts/check-rebuild.sh` in a fresh extraction and the npm consumer test with the stripped executable. The kit includes the same npm archive installed by that test.
+- For offline reproduction, prime npm's cache with the lockfile and a fresh consumer install including TypeScript and Node.js types. A lockfile-only install can leave the consumer without registry metadata.
+
+Use Anvil's release preflight separately on the proposed release revision. Keep independent assessment, the [deployment checklist](SECURITY.md) and [rollback plan](docs/migration.md) in the release decision.

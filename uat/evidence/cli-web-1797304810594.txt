@@ -1,0 +1,49 @@
+COMMAND: docker exec -w /build kya-test-f38ee07c7a0e bash -ec set -o pipefail; umask 077; test "$(git rev-parse HEAD)" = "$EXPECT"; echo "Restored $EXPECT"; npm ci --ignore-scripts --no-audit --no-fund && npm run verify
+EXIT_CODE: 0
+DURATION_MS: 76342
+HEAD_SHA: f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b
+--- STDOUT ---
+Restored f38ee07c7a0e504acd5ff884bc46215025c41df4bb9a57a03933d3420b8a239b
+
+added 50 packages in 3s
+
+> webmcp-id@2.0.0 verify
+> npm run build && npm run typecheck && npm test && node dist/cli.js doctor && node dist/cli.js demo
+
+
+> webmcp-id@2.0.0 build
+> tsc
+
+
+> webmcp-id@2.0.0 typecheck
+> tsc --noEmit && tsc -p tests/tsconfig.json
+
+
+> webmcp-id@2.0.0 test
+> vitest run
+
+
+ RUN  v4.1.2 /build
+
+ ✓ tests/identity.test.ts (19 tests) 331ms
+ ✓ tests/compat.test.ts (31 tests) 44701ms
+   ✓ requires review, accepts the approved request once and verifies the checkpoint  6501ms
+   ✓ reopens the native ledger without resetting the allowance  6940ms
+   ✓ withdraws queued work despite an earlier approval  4415ms
+   ✓ honors key retirement even when public material is cached  4579ms
+   ✓ resets outstanding challenges on policy change  4780ms
+   ✓ binds the server-selected query before spending  4576ms
+   ✓ refuses authorization after close  3132ms
+   ✓ returns ordered native decisions while using one shared ledger per batch  4129ms
+   ✓ verifies a prior audit prefix after a new decision  5470ms
+
+ Test Files  2 passed (2)
+      Tests  50 passed (50)
+   Start at  03:19:15
+   Duration  46.22s (transform 1.16s, setup 0ms, import 1.47s, tests 45.03s, environment 0ms)
+
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.24.0"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+
+--- STDERR ---
+

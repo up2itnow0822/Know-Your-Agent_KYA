@@ -1,0 +1,22 @@
+# Lean library
+
+## Purpose
+Decide whether the receiving tool may perform a specific operation.
+
+## Ownership
+- `Model.lean` defines the types, pure checks and proofs. `Wire.lean` defines encoding and operation digests. `Issue.lean` prepares signed messages.
+- `Gate.lean` makes decisions. `Ledger.lean` manages policy, usage and receipts. `Storage.lean` and `Crypto.lean` declare the C interfaces.
+- The root owns the library entry point, CLI, acceptance suite and proof report.
+
+## Local Contracts
+- Review leaves authority unspent. An allow consumes the challenge, debits every grant and records the receipt in one transaction.
+- Validate the complete batch and unique IDs before processing 1–64 requests in order. Commit each decision independently.
+
+## Work Guidance
+Keep the gate's use of `debit` and `narrower` aligned with the theorems reported in `Proofs.lean`. Use `Example.lean` for the disposable reservation walkthrough.
+
+## Verification
+Run `make check` for the axiom report, acceptance suite, doctor and demo. Use `make interop` for changes to signed formats.
+
+## Child DOX Index
+No child boundaries.

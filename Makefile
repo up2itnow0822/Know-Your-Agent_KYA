@@ -7,7 +7,7 @@ export PATH := $(TOOLCHAIN)/bin:$(PATH)
 endif
 LAKE = lake -R -K leanlib="$$(lean --print-prefix)/lib"
 
-.PHONY: build check demo release interop exercise
+.PHONY: build check demo release interop exercise source-bundle candidate
 build:
 	$(LAKE) build agent-id
 
@@ -30,6 +30,12 @@ interop: build
 	npm run build
 	node scripts/interop.mjs
 
+source-bundle:
+	bash scripts/source-bundle.sh
+
+candidate: source-bundle
+	bash scripts/check-candidate.sh
+
 release: check
 	test "$$(uname -sm)" = "Linux x86_64"
 	mkdir -p .lake/release
@@ -37,5 +43,5 @@ release: check
 	.lake/release/agent-id doctor
 	cp "$$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
 	cp "$$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
-	tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+	tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
 	cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS

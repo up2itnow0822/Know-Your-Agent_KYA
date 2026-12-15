@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -15,7 +15,12 @@ try {
   const packed = execFileSync('npm', ['pack', '--silent', '--pack-destination', cwd], { encoding: 'utf8' });
   const archive = packed.trim().split('\n').at(-1);
   assert.match(archive, /^webmcp-id-[0-9.]+\.tgz$/);
-  writeFileSync(join(cwd, 'package.json'), '{"private":true,"type":"module"}');
+  assert.doesNotMatch(run('tar', '-tzf', archive), /\/AGENTS\.md$/m);
+  const { devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+  writeFileSync(join(cwd, 'package.json'), JSON.stringify({
+    private: true, type: 'module',
+    devDependencies: { typescript: devDependencies.typescript, '@types/node': devDependencies['@types/node'] },
+  }));
   run('npm', 'install', '--prefer-offline', '--no-audit', '--no-fund', '--ignore-scripts', './' + archive);
   for (const notice of ['LICENSE', 'LICENSE-MIT']) {
     assert.deepEqual(readFileSync(join(cwd, 'node_modules/webmcp-id', notice)), readFileSync(notice));
@@ -31,8 +36,8 @@ try {
     assert.equal(v1.getDID(), identity.did);
   `;
   writeFileSync(join(cwd, 'consumer.mts'), consumer);
-  run(process.execPath, resolve('node_modules/typescript/bin/tsc'), '--strict', '--module', 'nodenext',
-    '--typeRoots', resolve('node_modules/@types'), '--types', 'node', '--target', 'es2022', 'consumer.mts');
+  run(process.execPath, 'node_modules/typescript/bin/tsc', '--strict', '--module', 'nodenext',
+    '--types', 'node', '--target', 'es2022', 'consumer.mts');
   run(process.execPath, 'consumer.mjs');
   const guide = readFileSync(join(cwd, 'node_modules/webmcp-id/docs/node.md'), 'utf8');
   const snippets = [...guide.matchAll(/```js\n([\s\S]+?)\n```/g)];
@@ -44,6 +49,9 @@ try {
   const demo = JSON.parse(run(cli, 'demo'));
   assert.equal(doctor.status, 'ready');
   assert.deepEqual(demo.http, [200, 403, 403]);
+  if (process.argv.includes('--retain')) {
+    copyFileSync(join(cwd, archive), resolve('.lake/release', archive), constants.COPYFILE_EXCL);
+  }
   console.log(JSON.stringify({ archive, guide: 'node', imports: ['require', 'esm', 'typescript', 'legacy'], doctor, demo }));
 } finally {
   rmSync(cwd, { recursive: true, force: true });
