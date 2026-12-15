@@ -29,7 +29,7 @@ See the [native guide](docs/native.md) for all commands and a four-role walkthro
 
 ## Build and test
 
-On Linux x86-64, install GNU Make, GCC, curl, zstd and the runtime libraries listed above. The setup script verifies the official Lean 4.37.0 download against a pinned SHA-256. If the pinned Lean and Lake are already on PATH, skip the first line.
+To build from the source checkout or the extracted Linux archive, install GNU Make, GCC, curl, zstd, Bash, jq, GNU coreutils, diffutils and the runtime libraries listed above on Linux x86-64. The setup script verifies the official Lean 4.37.0 download against a pinned SHA-256. If the pinned Lean and Lake are already on PATH, skip the first line.
 
 ```sh
 sh scripts/setup-lean.sh

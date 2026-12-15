@@ -9,6 +9,9 @@ sha256sum -c SHA256SUMS
 tar -xzf webmcp-id-linux-x86_64.tar.gz -C "$root"
 cmp ../../LICENSE "$root/LICENSE"
 cmp ../../LICENSE-MIT "$root/LICENSE-MIT"
+for script in setup-lean.sh check-release.sh exercise.sh; do
+  cmp "../../scripts/$script" "$root/scripts/$script"
+done
 cd "$root"
 export PATH=/usr/bin:/bin
 export TMPDIR="$root/fixtures"
