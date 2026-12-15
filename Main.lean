@@ -1,0 +1,84 @@
+import AgentId
+import AgentId.Example
+
+open Lean AgentId
+
+private def input : IO Json := do
+  let stream ← IO.getStdin
+  let mut data := ByteArray.empty
+  repeat
+    let part ← stream.read 65536
+    if part.isEmpty then break
+    data := data ++ part
+    if data.size > 2097152 then throw (IO.userError "input limit")
+  let some s := String.fromUTF8? data | throw (IO.userError "invalid encoding")
+  let .ok j := Json.parse s | throw (IO.userError "invalid JSON")
+  return j
+
+private def param [FromJson α] [ToJson α] (j : Json) (key : String) : IO α := do
+  asIO (strict (j.getObjValD key))
+
+private def signing (command file name : String) : IO Json := do
+  let key ← fileSigner file name
+  let data ← input
+  match command with
+  | "issue" => return toJson (← issueGrant key (← asIO (strict data)))
+  | "delegate" => return toJson (← delegateGrant key (← param data "parent") (← param data "terms"))
+  | "present" => return toJson (← present key (← param data "chain") (← param data "nonce")
+      (← param data "operation"))
+  | "approve" => return toJson (← approve key (← param data "presentation") (← param data "operation"))
+  | _ => throw (IO.userError "unknown command")
+
+private def ledger (command path : String) : IO Json := do
+  let data ← input
+  match command with
+  | "init" => initializeGate path (← asIO (strict data))
+  | "policy" => updatePolicy path (← asIO (strict data))
+  | "enroll" => return toJson (← enroll path (← asIO (strict data)))
+  | "status" => return ← keyStatus path (← param data "kid")
+  | "challenge" => return toJson (← challenge path (← asIO (strict data)))
+  | "audit-from" => return ← audit path none (some (← asIO (strict data)))
+  | "batch" =>
+    let .ok items := data.getArr? | throw (IO.userError "expected array")
+    unless 0 < items.size && items.size ≤ 64 do throw (IO.userError "invalid batch size")
+    let requests ← items.mapM fun item => asIO (strict (α := Request) item)
+    return toJson (← authorizeBatch path requests)
+  | "authorize" => return toJson (← authorize path (← param data "presentation") (← param data "operation"))
+  | "review" => return toJson (← review path (← param data "presentation") (← param data "operation"))
+  | "withdraw" => withdraw path (← param data "kind") (← param data "value")
+  | "history" => return toJson (← history path (← param data "after") (← param data "limit"))
+  | _ => throw (IO.userError "unknown command")
+  return Json.mkObj [("status","ok")]
+
+private def dispatch (args : List String) : IO Json := do
+  match args with
+  | ["demo"] => Example.run
+  | ["doctor"] =>
+    let _ ← Example.run
+    return Json.mkObj [("status","ready"),("lean", Lean.versionString),("profile","webmcp-id/2")]
+  | ["keygen", file, name] =>
+    unless validDid name do throw (IO.userError "invalid DID")
+    return toJson (Identity.mk name (← createKey file))
+  | ["public", file, name] => return toJson (← fileSigner file name).identity
+  | ["document", file, name] => asIO (publicDocument (← fileSigner file name).identity)
+  | ["audit", path] => audit path
+  | ["audit", path, expected] => audit path (some expected)
+  | [command, file, name] => signing command file name
+  | [command, path] => ledger command path
+  | _ => throw (IO.userError "use agent-id --help")
+
+def main (args : List String) : IO UInt32 := do
+  if args == ["--help"] then
+    IO.println "agent-id demo | doctor | keygen|public|document|issue|delegate|present|approve KEY DID"
+    IO.println "agent-id init|policy|enroll|status|challenge|review|authorize|withdraw|history DB | audit DB [CHECKPOINT]"
+    IO.println "agent-id batch DB | audit-from DB"
+    IO.println "Read one JSON value from stdin. Check allowed=true per decision. See docs/native.md."
+    return 0
+  try
+    let result ← dispatch args
+    IO.println result.compress
+    if args.head? == some "authorize" && result.getObjValD "allowed" != toJson true then return 1
+    return 0
+  catch err =>
+    IO.eprintln ("agent-id: " ++ err.toString)
+    return 2

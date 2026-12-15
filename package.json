@@ -1,0 +1,70 @@
+{
+  "name": "webmcp-id",
+  "version": "2.0.0",
+  "description": "Know Your Agent (KYA) signing client and native Lean gate adapter for Node.js 24.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "docs",
+    "LICENSE",
+    "LICENSE-MIT",
+    "SECURITY.md",
+    "README.md",
+    "CHANGELOG.md",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run verify && npm run test:package",
+    "verify": "npm run build && npm run typecheck && npm test && node dist/cli.js doctor && node dist/cli.js demo",
+    "test:package": "node scripts/package-check.mjs",
+    "demo": "npm run build && node dist/cli.js demo",
+    "prepack": "npm run clean && npm run build"
+  },
+  "keywords": [
+    "webmcp",
+    "agent-identity",
+    "ed25519",
+    "delegation",
+    "authorization",
+    "did"
+  ],
+  "license": "(Apache-2.0 AND MIT)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/up2itnow0822/Know-Your-Agent_KYA.git"
+  },
+  "author": "AI Agent Economy",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@noble/ed25519": "2.3.0",
+    "jose": "6.3.1",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vitest": "4.1.2"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./legacy": {
+      "types": "./dist/legacy.d.ts",
+      "default": "./dist/legacy.js"
+    }
+  },
+  "bin": {
+    "webmcp-id": "./dist/cli.js"
+  }
+}

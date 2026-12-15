@@ -1,0 +1,39 @@
+# From verified enrollment to retirement
+
+Design and operating model reviewed on 15 December 2026 UTC. The receiving service and the issuing organization each have duties. The [native guide](../native.md) covers the local commands.
+
+## Who establishes each fact
+
+| Fact | Who establishes it | What the gate can check |
+| --- | --- | --- |
+| Accountable operator or sponsor | The organization that onboards the workload | A trusted administrator enrolled a particular public key, identifier, role and expiry. Proofing records stay in the organization's directory. |
+| Runtime identity | Deployment platform, workload identity service and signer | The current holder signed using a key allowed for its role and DID. Workload integrity and model behavior require separate controls. |
+| Principal and mission | A broker that authenticates the human or service and validates its authority to delegate | The root signature covers an opaque principal and mission. Child grants preserve both. Policy may restrict the allowed principals. The gate has no directory of proofed people. |
+| Operation and price | Receiving tool, using its actual route, request bytes and trusted price calculation | The signed digest matches the expected action, resource, method, URL, content type, body and any charge. |
+| Independent approval | A separately operated review service | The configured approver signed this invocation and operation. The review service owns reviewer authentication, display accuracy and evidence of the human decision. |
+| Effect and settlement | Business application | A decision identifier lets the application associate its records with permission to proceed. The gate cannot observe whether the payment settled. |
+
+[NIST SP 800-63A-4](https://pages.nist.gov/800-63-4/sp800-63a.html) describes human identity proofing and enrollment. Use an appropriate proofing process when the business requires an identified human. For workloads, [SPIFFE](https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/) describes a separate trust domain and credential model. A human sponsor, a cloud principal and the agent currently holding a signing key can all differ.
+
+## Key lifecycle
+
+1. **Provision.** Assign the agent a stable, non-recycled name. Establish the controller, authorized role and runtime through trusted onboarding. Check possession of the intended key through that process. The local enrollment command validates and records public data. It does not authenticate the administrator or challenge the new workload. Restrict administrative access accordingly.
+2. **Enroll.** Use separate keys for the authority, workers and reviewer. The ledger binds a thumbprint once and fixes the role of each DID. A public document can help locate a candidate key. A trusted operator must approve the binding, expiry and rotation schedule. Use separate credentials per tenant where cross-tenant correlation matters.
+3. **Rotate.** Enroll the replacement key for the same DID and role, verify its active status and issue new grants. Existing grants bind a particular holder key. A new key cannot inherit them just by reusing the name. During planned overlap, track outstanding grants and reconcile remaining limits before issuing replacements. Retire a suspect key immediately, including intermediate signing keys.
+4. **Withdraw.** Retire a key by thumbprint, disable a DID, revoke one grant by signed grant reference, cancel a mission or disable a principal. These are distinct persistent stops. A committed withdrawal affects subsequent local checks, including descendants. It cannot recall a decision already committed or an effect already dispatched. Stop the issuer and recall downstream jobs separately.
+5. **Retain evidence.** Keep public key history, sponsor changes and business records under retention rules in trusted systems. Protect private signing keys separately. The native CLI writes unencrypted seed files in private directories. Use encrypted storage or a managed signer for deployment. Do not give a model access to the key files.
+
+## Consent that survives a handoff
+
+Suppose a user permits a planner to reserve up to USD 7.00 on invoice 42. The planner grants a worker USD 6.00 and two calls. The tool caps each call at USD 5.00 and requires review. A USD 4.00 reservation leaves USD 3.00 in the parent and USD 2.00 in the child. A sibling can spend only from the shared remainder. Issuing another independent root would create another allowance. The broker must prevent accidental reissuance and enforce any mission-wide total across roots.
+
+Before issuance, show the accountable party the selected tool, allowed actions and resources, currency and maximum total, per-call limit, number of calls, period of validity, onward delegation rules and revocation route. Obtain new authority when those terms change materially. Record the consent version outside the signed payload if it contains personal information.
+
+For an action requiring separate review, call `review` with the actual proposed operation. Display the verified principal, worker, mission and expiry alongside a trusted rendering of recipient, amount, revision and effect. Authenticate the reviewer independently. A [WebAuthn authentication assertion](https://www.w3.org/TR/webauthn-2/) can support that authentication step. The application must separately record the reviewer's decision over the displayed transaction. Sign only that invocation and operation. A changed operation or expired proof needs a new review. Run `authorize` immediately before execution because the policy, pins, challenge, balances or withdrawal state may have changed.
+
+## Durability, recovery and privacy
+
+- **Decisions.** An allow commits challenge consumption, every applicable ancestor debit and an audit entry together. A refused operation leaves its challenge and allowance available within the original constraints. Missing state, lock failures, invalid input and other errors must never trigger execution. Some errors occur before a receipt can be written.
+- **Retries.** A used challenge is refused on a repeat submission. A batch ID correlates a result with its request within one batch. The gate does not cache business outcomes by that ID. Use a durable application journal and downstream idempotency. A lost process response can follow an already committed debit. Reconcile before retrying.
+- **Recovery.** Use a quiescent copy or a [SQLite-consistent backup](https://www.sqlite.org/backup.html). Archive event counts and hashes independently after commits. Check a saved prefix using `audit-from` when later entries are expected. Compare the exact terminal hash using `audit` when a known final state is required. A saved prefix gives no assurance about unarchived suffixes or the correctness of all current balances. Verify withdrawals, outstanding work and external effects before resuming from a restore.
+- **Privacy.** Store opaque, purpose-specific identifiers. The native database holds policy, key pins, decision events and operational state. Keep raw grants, request bodies and prompts out of logs. Treat digests as potentially linkable, particularly for predictable identifiers. Restrict history access and keep the identity mapping and checkpoint archive under separate control. Review retention needs before the append-only record grows.

@@ -1,0 +1,11 @@
+# Know Your Agent (KYA)
+
+> Lean 4 library and Linux CLI for delegated agent authorization using the WebMCP ID 2 profile.
+
+- [Overview](README.md)
+- [Native guide](docs/native.md)
+- [Profile](docs/profile.md)
+- [Operations](SECURITY.md)
+- [Compatibility](docs/node.md)
+- [Migration](docs/migration.md)
+- [Research](docs/research/decision.md)
