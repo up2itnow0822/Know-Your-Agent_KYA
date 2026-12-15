@@ -23,4 +23,12 @@ Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with
 | UAT-07 | A complete Git bundle cloned with the same SHA-256 revision and a clean tree after rebuilding |
 | UAT-08 | A native build and release check run entirely from the extracted Linux archive |
 
-GitHub's required `build` job runs the native and client checks on pull requests. Use Anvil's release preflight separately on the proposed release revision. Keep independent assessment, the [deployment checklist](SECURITY.md) and [rollback plan](docs/migration.md) in the release decision.
+## Candidate recovery
+
+The required GitHub `build` job runs `make candidate` on Linux x86-64 with full Git history. On pull requests GitHub tests the merge revision. On pushes to main it tests the resulting commit. Each successful run retains a kit for 14 days. Use the [recovery instructions](README.md#verify-a-complete-candidate) and keep a separate copy for long-term retention.
+
+- `make source-bundle` verifies a full Git history in a fresh clone and stores it in `.lake/release/source/<commit>/`. Review what has been committed before sharing history. Filename checks cover common key and database extensions only.
+- `make candidate` runs the native and client checks in a clone from that bundle. It runs `scripts/check-maximum-batch.sh` on the packaged CLI, `scripts/check-rebuild.sh` in a fresh extraction and the npm consumer test with the stripped executable. The kit includes the same npm archive installed by that test.
+- For offline reproduction, prime npm's cache with the lockfile and a fresh consumer install including TypeScript and Node.js types. A lockfile-only install can leave the consumer without registry metadata.
+
+Use Anvil's release preflight separately on the proposed release revision. Keep independent assessment, the [deployment checklist](SECURITY.md) and [rollback plan](docs/migration.md) in the release decision.

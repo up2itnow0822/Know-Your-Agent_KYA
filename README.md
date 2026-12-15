@@ -29,7 +29,7 @@ See the [native guide](docs/native.md) for all commands and a four-role walkthro
 
 ## Build and test
 
-To build from the source checkout or the extracted Linux archive, install GNU Make, GCC, curl, zstd, Bash, jq, GNU coreutils, diffutils and the runtime libraries listed above on Linux x86-64. The setup script verifies the official Lean 4.37.0 download against a pinned SHA-256. If the pinned Lean and Lake are already on PATH, skip the first line.
+To build from the source checkout or the extracted Linux archive, use Linux x86-64. On Ubuntu 24.04 install `build-essential binutils ca-certificates curl zstd tar gzip bash jq coreutils diffutils findutils gawk sed libsodium23 libsqlite3-0`. The setup script verifies the official Lean 4.37.0 download against a pinned SHA-256. If the pinned Lean and Lake are already on PATH, skip the first line.
 
 ```sh
 sh scripts/setup-lean.sh
@@ -40,6 +40,19 @@ bash scripts/check-release.sh
 
 Use `make demo` for the short exercise. The build writes `.lake/build/bin/agent-id`. The release step creates a stripped executable, archive, licenses and checksum in `.lake/release/`. It uses GCC as the host linker. Set `TOOLCHAIN_ROOT` for both setup and make to choose a separate toolchain directory. Run `make exercise` with Bash, jq and GNU coreutils for a local batch comparison and a closed-ledger recovery drill.
 
+### Verify a complete candidate
+
+From a clean Git checkout with full history, Git with SHA-256 support, Lean 4.37 and Node.js 24, run `make candidate`. It restores the source into a private temporary directory, tests both packages and rebuilds the native archive from its own contents. The output under `.lake/release/candidates/<commit>/` includes the exact archives tested, a Git bundle, the commit ID and checksums. To recover, first compare `COMMIT` with the revision you intended to verify. In that directory run
+
+```sh
+sha256sum -c SHA256SUMS
+git clone kya.bundle recovered
+test "$(git -C recovered rev-parse HEAD)" = "$(cat COMMIT)"
+git -C recovered fsck --full
+```
+
+Keep the kit in trusted storage. It contains the full history of that revision. For another build of the same commit use a fresh clone. The standalone native archive supports `make release` without Git or Node.js.
+
 ## Integrate at the receiving tool
 
 1. **Enroll keys.** A trusted operator verifies the sponsor, role, identifier, key and expiry. Public discovery never grants authority.
@@ -48,7 +61,7 @@ Use `make demo` for the short exercise. The build writes `.lake/build/bin/agent-
 4. **Check approval.** Use `review` to show verified context and the real operation to a separate reviewer when required. Obtain approval for that exact presentation.
 5. **Authorize once.** Require successful processing and an explicit `allowed=true` on the matching decision. The gate checks the live policy, withdrawals and every ancestor's allowance in one transaction. The application still owns execution, idempotency and settlement.
 
-Lean callers can `import AgentId`. [AgentId/Example.lean](AgentId/Example.lean) demonstrates the API. [AgentId/Model.lean](AgentId/Model.lean) contains six machine-checked theorems about debit limits, final use, scope, context, time, depth, calls and budget narrowing. The proofs cover pure functions used by the gate. Cryptography, parsing, storage, concurrency, clocks and service integration require separate assurance.
+Lean callers can `import AgentId`. [AgentId/Example.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Example.lean) demonstrates the API. [AgentId/Model.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Model.lean) contains six machine-checked theorems about debit limits, final use, scope, context, time, depth, calls and budget narrowing. The proofs cover pure functions used by the gate. Cryptography, parsing, storage, concurrency, clocks and service integration require separate assurance.
 
 ## Deployment boundaries
 
@@ -62,7 +75,7 @@ This is a private Ed25519 compact JWS profile. Use one authoritative local datab
 | Upgrading from 1.0 | [Migration and rollback](docs/migration.md) |
 | Standards and market comparison | [Research and design](docs/research/decision.md) |
 
-For the optional compatibility package use Node.js 24, then `npm ci --ignore-scripts --no-audit`, `npm run verify`, `make interop` and `npm run test:package` in order after the native build. Set `WEBMCP_AGENT_ID` to a trusted absolute path to the native executable when using the installed package.
+To install the optional client, follow the [Node.js 24 guide](docs/node.md) and set `WEBMCP_AGENT_ID` to a trusted absolute path to the native executable. To test from a full source checkout, run `npm ci --ignore-scripts --no-audit`, `npm run verify`, `make interop` and `npm run test:package` in order after the native build.
 
 ## Source and licensing
 

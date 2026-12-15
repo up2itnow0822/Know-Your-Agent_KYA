@@ -30,6 +30,7 @@ Linux x86-64 is the native target. The optional Node client shares the same Lean
 - [x] Test concurrent use, shared limits, cancellation, ordered batches and recovery.
 - [x] Install both packages, run the HTTP demo and exchange signed operations in both directions.
 - [x] Restore the source from a standalone bundle and rebuild in a clean checkout.
+- [ ] Retain the tested Linux and npm archives with the matching source history and verify recovery using `make candidate`.
 - [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 See the [acceptance record](uat/UAT-LOG.md) and [workflow](WORKFLOW.md).
@@ -41,6 +42,8 @@ A current security assessment receipt is required for release. Operator readines
 ## Review log
 
 The KYA import retained the WebMCP ID 2 contract. A SHA-256 Git history required new evidence associated with KYA's own source revision.
+
+The first build produced no downloadable artifacts and the recovery exercise discarded its temporary bundle. Keep the tested packages and matching source together. Verify the batch limit and archive rebuild in every candidate build.
 
 ## Work log
 

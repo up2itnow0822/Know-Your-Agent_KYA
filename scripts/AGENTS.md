@@ -1,0 +1,21 @@
+# Build and recovery tools
+
+## Purpose
+Verify the published walkthroughs, cross-language behavior and recoverability of the Linux and npm packages.
+
+## Ownership
+The root Makefile owns native builds. This directory owns Lean setup, package verification, test fixtures and candidate assembly.
+
+## Local Contracts
+- Keep the native archive rebuildable without Git or Node. Include every script used by the extracted archive and check its contents against the source.
+- Use a clean, complete SHA-256 checkout for source retention. Preserve existing snapshots. Build candidate packages from the recovered commit.
+- Keep keys, ledgers and presentations in disposable private directories. Retain only the tested packages, Git bundle, commit ID and checksums.
+
+## Work Guidance
+Run npm packing serially because it recreates `dist`. Preserve both license notices and the wire identifiers. Keep repository instructions out of the installable packages.
+
+## Verification
+Run `make candidate` on Linux x86-64 with Lean 4.37 and Node.js 24. Verify the candidate with `sha256sum -c SHA256SUMS` in its output directory.
+
+## Child DOX Index
+No child boundaries.

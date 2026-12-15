@@ -7,6 +7,8 @@ trap 'rm -rf -- "$root"' EXIT
 cd .lake/release
 sha256sum -c SHA256SUMS
 tar -xzf webmcp-id-linux-x86_64.tar.gz -C "$root"
+instructions=$(find "$root" -name AGENTS.md -print -quit)
+test -z "$instructions"
 cmp ../../LICENSE "$root/LICENSE"
 cmp ../../LICENSE-MIT "$root/LICENSE-MIT"
 for script in setup-lean.sh check-release.sh exercise.sh; do

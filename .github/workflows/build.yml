@@ -17,18 +17,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install native dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libsodium23 libsqlite3-0 zstd jq
           sh scripts/setup-lean.sh
-      - run: make release
-      - run: bash scripts/check-release.sh
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci --no-fund --ignore-scripts --no-audit
-      - run: npm run verify
-      - run: make interop
-      - run: npm run test:package
+      - name: Verify both packages from restored source
+        run: make candidate
+      - name: Retain the tested local evaluation kit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kya-linux-x86_64-${{ github.sha }}
+          path: .lake/release/candidates/${{ github.sha }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
