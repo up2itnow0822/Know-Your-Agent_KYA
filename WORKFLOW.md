@@ -37,7 +37,7 @@ Use Anvil's release preflight separately on the proposed release revision. Keep 
 
 ## Independent assessment
 
-OpenAI's hosted Daybreak scans list KYA and then fail to resolve it. The likely cause is the SHA-256 object format. GitHub serves the repository and its 64-character commit IDs through the API and the Git protocol. A SHA-1 Git client stops with `mismatched algorithms`. openai/codex issues [65613](https://github.com/openai/codex/issues/65613) and [65773](https://github.com/openai/codex/issues/65773) report Codex Cloud failing on SHA-256 repositories while SHA-1 controls succeed. A repository's object format is fixed at creation, so KYA cannot switch.
+OpenAI's hosted Daybreak scans list KYA and then fail to resolve it. The evidence points to the SHA-256 object format. GitHub serves the repository and its 64-character commit IDs through the API and the Git protocol. A SHA-1 Git client stops with `mismatched algorithms`. On PR 2 the hosted Codex review reported that commit `353f068d7530` does not exist while GitHub served it, and its review of PR 3 also failed. openai/codex issues [65613](https://github.com/openai/codex/issues/65613) and [65773](https://github.com/openai/codex/issues/65773) report Codex Cloud failing on SHA-256 repositories while SHA-1 controls succeed. A repository's object format is fixed at creation, so KYA cannot switch.
 
 Scan a clean, complete checkout of the proposed release revision with the Codex Security CLI instead. It reads the checkout directly and records the full SHA-256 revision.
 
