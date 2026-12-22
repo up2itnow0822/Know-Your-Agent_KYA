@@ -1,5 +1,12 @@
 # Changes
 
+## 2.1.0 · 2026-12-22 · local evaluation
+
+- Preserved independent native decisions and receipts in Node batches with unenrolled signers. The adapter checks every proposed allow against the signatures, actor, operation and proof references before returning the batch. A failed response check may follow a committed reservation.
+- Added help for individual commands, version checks, setup diagnostics and local denial explanations. Try `agent-id explain untrusted`.
+- Added a [matching kit installation](docs/install.md) and [lost-response drill](docs/reconciliation.md). Candidate builds restore the source outside the checkout to keep test discovery isolated.
+- The WebMCP ID 2 profile and ledger format are unchanged. Independent release assessment remains open.
+
 ## 2.0.0 · 2026-12-15 · release candidate
 
 - Continued WebMCP ID development in Know Your Agent (KYA) from source revision `1c51a2a79dc211c9e74c5a8f381ee67fdbcb7fd7`. The project name and repository changed. Existing CLI, npm and signed protocol identifiers remain compatible.

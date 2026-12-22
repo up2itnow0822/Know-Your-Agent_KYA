@@ -1,6 +1,6 @@
 {
   "name": "webmcp-id",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Know Your Agent (KYA) signing client and native Lean gate adapter for Node.js 24.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -18,8 +18,8 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --dir tests",
+    "test:watch": "vitest --dir tests",
     "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run verify && npm run test:package",

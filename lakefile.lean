@@ -2,7 +2,7 @@ import Lake
 open Lake DSL
 
 package «webmcp-id» where
-  version := v!"2.0.0"
+  version := v!"2.1.0"
   moreLinkArgs := #["-l:libsodium.so.23", "-l:libsqlite3.so.0", "-L" ++ (get_config? leanlib).getD "/usr/local/lib"]
 
 lean_lib AgentId

@@ -8,14 +8,23 @@ KYA continues WebMCP ID 2. The `agent-id` executable, `webmcp-id` npm package, s
 
 ## Try an approved reservation
 
-From the extracted Linux x86-64 package, run these commands on a host with compatible glibc, libgcc, libsodium.so.23 and libsqlite3.so.0 (SQLite 3.37+).
+Use the [verified Linux x86-64 installation](docs/install.md) to install the native CLI and Node.js 24 client together from one tested kit. It checks the successful `main` build, GitHub's artifact digest and the kit's commit and fixed file checksums before installation. The same guide covers building from source when the Actions artifact has expired.
+
+After installation, check the versions and try both demos.
 
 ```sh
-./agent-id doctor
-./agent-id demo
+install_root="$HOME/.local/share/kya/2.1.0"
+export WEBMCP_AGENT_ID="$install_root/agent-id"
+"$WEBMCP_AGENT_ID" --version
+"$install_root/client/node_modules/.bin/webmcp-id" --version
+# Both print 2.1.0.
+"$WEBMCP_AGENT_ID" doctor
+"$WEBMCP_AGENT_ID" demo
+"$install_root/client/node_modules/.bin/webmcp-id" doctor
+"$install_root/client/node_modules/.bin/webmcp-id" demo
 ```
 
-The demo creates temporary keys and a private ledger. A planner gives a worker a USD 6.00 allowance within a USD 7.00 grant. The tool requires separate approval and caps each operation at USD 5.00. The demo verifies the following decisions and the 11-entry audit history. No money moves.
+The native demo creates temporary keys and a private ledger. A planner gives a worker a USD 6.00 allowance within a USD 7.00 grant. The tool requires separate approval and caps each operation at USD 5.00. The demo verifies the following decisions and the 11-entry audit history. No money moves. The client demo runs a separate HTTP example that returns 200, 403 and 403.
 
 | Attempt | Decision | Explanation |
 | --- | --- | --- |
@@ -69,13 +78,15 @@ This is a private Ed25519 compact JWS profile. Use one authoritative local datab
 
 | Topic | Guide |
 | --- | --- |
+| Verified native and Node.js installation | [Install one matching kit](docs/install.md) |
+| Missing response or uncertain business outcome | [Reconcile a reservation](docs/reconciliation.md) |
 | CLI, examples, limits and rotation | [Native operations](docs/native.md) |
 | Signed formats and test vector | [Wire profile](docs/profile.md) |
 | Deployment and private key handling | [Operations checklist](SECURITY.md) |
 | Upgrading from 1.0 | [Migration and rollback](docs/migration.md) |
 | Standards and market comparison | [Research and design](docs/research/decision.md) |
 
-To install the optional client, follow the [Node.js 24 guide](docs/node.md) and set `WEBMCP_AGENT_ID` to a trusted absolute path to the native executable. To test from a full source checkout, run `npm ci --ignore-scripts --no-audit`, `npm run verify`, `make interop` and `npm run test:package` in order after the native build.
+For client APIs, follow the [Node.js 24 guide](docs/node.md). Keep `WEBMCP_AGENT_ID` set to the trusted absolute path established during installation. To test from a full source checkout, run `npm ci --ignore-scripts --no-audit`, `npm run verify`, `make interop` and `npm run test:package` in order after the native build.
 
 ## Source and licensing
 

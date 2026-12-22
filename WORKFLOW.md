@@ -1,6 +1,6 @@
 # Know Your Agent release verification
 
-The KYA 2.0.0 candidate is for local evaluation. Its [Anvil acceptance log](uat/UAT-LOG.md) records eight passing checks covering all eleven [requirements](SPEC.md). Release clearance remains open pending an independent security assessment.
+KYA 2.1.0 is for local evaluation. Its [acceptance contract](SPEC.md) adds mixed-signer batches, command guidance, lost-response reconciliation and matched installation to the first eleven requirements. Check the [Anvil acceptance log](uat/UAT-LOG.md) for the tested revision. Release clearance remains open pending an independent security assessment.
 
 ## Source continuity
 
@@ -17,20 +17,21 @@ Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with
 | Check | What the result demonstrates |
 | --- | --- |
 | UAT-01 | Six checked Lean theorems, known answers, ten native scenarios and the reservation demo |
-| UAT-02 | 50 client tests and a local HTTP call that succeeds once, then fails on reuse and after cancellation |
+| UAT-02 | Client tests including mixed decisions, independent confirmation using enrolled pins and receipt ordering, followed by a local HTTP call that succeeds once and fails on reuse and after cancellation |
 | UAT-03 | Independent signing by both clients and one Lean authorization decision point |
-| UAT-04 | A fresh npm consumer can import the client, run the guide and use the installed CLI |
-| UAT-05 | A verified native archive, both walkthroughs and a restored ledger with 33 events |
+| UAT-04 | A fresh npm consumer can import the client, run the guide, inspect both CLIs and get setup and decision guidance |
+| UAT-05 | A verified native archive, both walkthroughs, a restored ledger with 33 events and the lost batch response exercise |
 | UAT-06 | 64 distinct operations allowed in order, exhaustion on the next request and a verified 68-event audit |
 | UAT-07 | A complete Git bundle cloned with the same SHA-256 revision and a clean tree after rebuilding |
 | UAT-08 | A native build and release check run entirely from the extracted Linux archive |
+| UAT-09 | Installation from one verified kit in a temporary home, matching versions, two demos, reconciliation and an offline client reinstall |
 
 ## Candidate recovery
 
 The required GitHub `build` job runs `make candidate` on Linux x86-64 with full Git history. On pull requests GitHub tests the merge revision. On pushes to main it tests the resulting commit. Each successful run retains a kit for 14 days. Use the [recovery instructions](README.md#verify-a-complete-candidate) and keep a separate copy for long-term retention.
 
 - `make source-bundle` verifies a full Git history in a fresh clone and stores it in `.lake/release/source/<commit>/`. Review what has been committed before sharing history. Filename checks cover common key and database extensions only.
-- `make candidate` runs the native and client checks in a clone from that bundle. It runs `scripts/check-maximum-batch.sh` on the packaged CLI, `scripts/check-rebuild.sh` in a fresh extraction and the npm consumer test with the stripped executable. The kit includes the same npm archive installed by that test.
+- `make candidate` runs the native and client checks in a clone outside the checkout. It runs `scripts/check-maximum-batch.sh` on the packaged CLI, `scripts/check-rebuild.sh` in a fresh extraction and the npm consumer test with the stripped executable. Before retaining the kit it runs the [installation guide](docs/install.md) against both tested archives. Repeat that last step in the clean product checkout with `bash scripts/check-install.sh`.
 - For offline reproduction, prime npm's cache with the lockfile and a fresh consumer install including TypeScript and Node.js types. A lockfile-only install can leave the consumer without registry metadata.
 
 Use Anvil's release preflight separately on the proposed release revision. Keep independent assessment, the [deployment checklist](SECURITY.md) and [rollback plan](docs/migration.md) in the release decision.

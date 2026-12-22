@@ -15,6 +15,10 @@ The decision point is a Lean 4 library or local executable called by a trusted s
 | REQ-009 | When Lean and Node exchange a signed delegated request, each shall validate signatures and agree on the digest of a binary operation. Lean shall make the final authorization decision. |
 | REQ-010 | When receiving a batch, validate the entire envelope, including unique IDs, before making any decisions. Process 1–64 entries independently in order. A repeated proof cannot reserve twice. |
 | REQ-011 | When given a historical checkpoint, verify that exact count and hash within the complete current chain. Reject a mismatched, zero or future checkpoint. Preserve prior usage and single use across a quiescent restore. |
+| REQ-012 | When a well-formed batch contains an unenrolled signer, the Node adapter shall preserve ordered native decisions and receipts. Before returning any allow it shall verify the signatures, actor, operation, proof and grant references against that request. Withhold all results on an inconsistent response. |
+| REQ-013 | When an operator requests help or version information, both tools shall respond without reading a request or opening a ledger. The native CLI shall explain each denial code locally. Invalid commands shall exit with status 2. |
+| REQ-014 | When an authorization response is lost, the packaged recovery exercise shall locate reservations in verified history by proof digest, compare them with independent business records and leave uncertain effects paused. |
+| REQ-015 | When building a candidate, keep restored trees outside the working source tree. An operator shall be able to verify the expected revision and install and run both matching packages from the kit. |
 
 ## Trust boundaries
 

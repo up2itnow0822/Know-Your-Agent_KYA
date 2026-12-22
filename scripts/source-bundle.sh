@@ -2,6 +2,7 @@
 # Retain only the full history of the release commit, even on detached CI checkouts.
 set -euo pipefail
 umask 077
+source "$(dirname -- "${BASH_SOURCE[0]}")/release-scratch.sh"
 export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1
 
 fail() { printf 'source-bundle: %s\n' "$*" >&2; exit 1; }
@@ -28,7 +29,10 @@ for path in .lake .lake/release "$out"; do
   mkdir -p "$path"
 done
 work=$(mktemp -d "$out/.build.XXXXXXXX")
-trap 'rm -r -- "$work"' EXIT
+scratch=
+trap 'rm -rf -- "$work"; [[ -z "$scratch" ]] || rm -rf -- "$scratch"' EXIT
+scratch=$(release_scratch "$PWD")
+export TMPDIR="$scratch/tmp"
 target="$out/$head"
 payload="$work/$head"
 if [[ -e "$target" || -L "$target" ]]; then
@@ -50,9 +54,9 @@ printf '%s\n' "$head" | cmp - "$payload/COMMIT"
 bundle="$payload/kya.bundle"
 git bundle verify "$bundle"
 [[ $(git bundle list-heads "$bundle") == "$head HEAD" ]] || fail "Unexpected bundle refs."
-git -c advice.detachedHead=false clone --quiet "$bundle" "$work/restored"
+git -c advice.detachedHead=false clone --quiet "$bundle" "$scratch/restored"
 (
-  cd "$work/restored"
+  cd "$scratch/restored"
   [[ $(git rev-parse HEAD) == "$head" ]] || fail "Restored the wrong commit."
   [[ $(git rev-parse --is-shallow-repository) == false ]] || fail "Incomplete history."
   git fsck --full

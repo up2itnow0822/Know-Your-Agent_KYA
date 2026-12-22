@@ -10,6 +10,8 @@ From the extracted archive run `./agent-id doctor` and `./agent-id demo`. In a s
 
 - `doctor` runs a temporary end-to-end exercise and reports readiness, Lean version and profile. It does not check the health of your live database, key inventory or external services.
 - `demo` uses temporary keys and a real temporary ledger. It expects `approval`, `allow`, `challenge`, `exhausted`, then `withdrawn`. The example makes no purchase and sends no traffic.
+- Use `agent-id --help` to list commands, `agent-id authorize --help` for a command's inputs and `agent-id --version` for the package version. These commands require neither a ledger nor input. For a ledger named `--help`, pass its absolute path.
+- Run `agent-id explain exhausted` to look up a denial code. It returns a JSON object with `reason`, `meaning` and `nextStep` using only that code. It cannot inspect a particular decision, grant permission or change the ledger. Unknown codes exit 2.
 
 ## Complete local example
 
@@ -107,6 +109,7 @@ Invoke the executable directly with a trusted argument list. Fix the executable,
 
 | Command after `agent-id` | Standard input | Successful output |
 | --- | --- | --- |
+| `explain REASON` | None | Local guidance on a denial, including the next operator action |
 | `keygen KEY DID` | None | Creates a new seed file and returns the public identity `{did,x}` |
 | `public KEY DID` | None | Returns the public identity for the supplied name and key |
 | `document KEY DID` | None | Returns a DID document with a JWK verification method and authentication and assertion references |
@@ -179,7 +182,7 @@ The challenge, invocation and approval windows are at most 60 seconds. A grant e
 
 ## Handling refusals and recovery
 
-A refusal never spends a grant's remaining allowance. Treat an absent or unreadable response as a failure and check the tool's business records before retrying. An authorization may already have committed when a response is lost. Use a durable business idempotency key for each effect.
+A denial recorded by the gate never spends a grant's remaining allowance. An absent or unreadable response can follow a committed authorization. [Reconcile the reservation](reconciliation.md) with the tool's business records before retrying. Use a durable business idempotency key for each effect.
 
 | Reason | Operator action |
 | --- | --- |

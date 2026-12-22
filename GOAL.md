@@ -1,9 +1,9 @@
 <!-- ue:goal v1 -->
 # Goal: Know Your Agent
 
-**Status:** blocked
+**Status:** active
 **Phase:** build
-**Current version:** v2.0.0
+**Current version:** v2.1.0
 **Empty review rounds:** 0
 **Next review:** none
 **Schedule reviews:** no
@@ -17,15 +17,28 @@ Give a receiving tool an enforceable answer to three questions. Which agent is c
 
 Directories identify sponsors, workload identity binds keys to running software and access tokens carry permissions. A delegated tool also needs proof tied to a single operation and a current view of spending and cancellation across workers. See the [market comparison](docs/research/market.md) and [design decision](docs/research/decision.md).
 
+The [OPA CLI](https://www.openpolicyagent.org/docs/cli#eval) exposes explanations alongside decisions. [MCP elicitation](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) distinguishes the start of an interaction from its completion. Our local trials exposed two related needs. Explain a refusal without opening the ledger, and show exactly how to distinguish an authorization reservation from a completed business action.
+
 ## Assumptions
 
 Linux x86-64 is the native target. The optional Node client shares the same Lean decision point. Each tenant and origin has one authoritative ledger. Operators provide identity proofing, authenticated transport, consent, key custody and downstream execution.
 
+The exercises use disposable local identities, a private ledger and the packaged binaries. They measure the evaluation workflow. There is no production usage sample.
+
 ## Versions
+
+### v2.1.0 · verifiable decisions and recovery (local evaluation)
+
+- [ ] Return each native decision in a mixed Node batch and verify every allow against the submitted request. Prove with the SDK suite and an audit of the same ledger.
+- [ ] Explain setup failures and all refusal reasons without reading a request. Check help, usage, version and diagnostics on both installed CLIs.
+- [ ] Reconcile a discarded response against a protected checkpoint and an independent business record in the packaged recovery drill.
+- [ ] Install both archives for the same revision. Check the build artifact, source bundle and actual installed commands.
+- [ ] Run the candidate build alongside ordinary test discovery and confirm that only the intended tests run.
+- [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 ### v2.0.0 · local evaluation
 
-- [x] Specify the trust model and [eleven acceptance requirements](SPEC.md).
+- [x] Specify the trust model and the first [eleven acceptance requirements](SPEC.md).
 - [x] Prove delegation and debit properties and exercise the full authorization flow with temporary identities.
 - [x] Test concurrent use, shared limits, cancellation, ordered batches and recovery.
 - [x] Install both packages, run the HTTP demo and exchange signed operations in both directions.
@@ -46,6 +59,8 @@ Hosted Daybreak scans cannot resolve this SHA-256 repository. Bill is running th
 The KYA import retained the WebMCP ID 2 contract. A SHA-256 Git history required new evidence associated with KYA's own source revision.
 
 The first build produced no downloadable artifacts and the recovery exercise discarded its temporary bundle. Keep the tested packages and matching source together. Verify the batch limit and archive rebuild in every candidate build.
+
+- 2026-12-22 — Local evaluation of `39272ad5f405`. One unenrolled signer aborted a Node batch that Lean resolved as two independent decisions. Help attempted to read input or load the gate. A concurrent candidate build doubled discovery from 50 to 100 tests. Two different-model reviews also identified missing steps for installing a matched kit and reconciling a lost response. These observations informed v2.1.0. Release assessment remains open.
 
 ## Work log
 

@@ -1,12 +1,13 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
+import { checkBatch, checkDecision, checkSignatures } from './confirmation.js';
 import { z } from 'zod';
 import { describe } from './operations.js';
 import {
   did, hash, id, identity, integer, operation, policy, presentation, role, time,
   type Identity, type Operation, type Policy, type Role,
 } from './profile.js';
-import { unpack, verifySignature, type Kind } from './wire.js';
 
 const actor = z.object({
   authority: did, principal: id, mission: id, agent: did, keyId: hash, grantRefs: z.array(hash).min(1).max(4),
@@ -41,34 +42,54 @@ export type Actor = z.infer<typeof actor>;
 export type Withdrawal = 'retire' | 'disable' | 'revoke' | 'cancel' | 'disablePrincipal';
 
 class Unavailable extends Error {}
+class InputLimit extends Error {}
+class MissingExecutable extends Unavailable {}
+const invalidResponse = 'Native gate returned an invalid response. Check the installed agent-id version and profile.';
+
 function executable(binary = process.env.WEBMCP_AGENT_ID ?? resolve(__dirname, '../.lake/build/bin/agent-id')) {
-  if (!isAbsolute(binary)) throw new Unavailable('Expected an absolute path to agent-id');
+  if (!isAbsolute(binary)) throw new Unavailable('Set WEBMCP_AGENT_ID to an absolute path to agent-id.');
   return binary;
+}
+
+/** The CLI displays only diagnostics produced by the adapter, never child process output or input. */
+export function gateDiagnostic(error: unknown): string | undefined {
+  if (error instanceof MissingExecutable && process.env.WEBMCP_AGENT_ID === undefined) {
+    return 'Native gate is not configured. Set WEBMCP_AGENT_ID to the absolute path to agent-id.';
+  }
+  return error instanceof Unavailable ? error.message : undefined;
 }
 
 /** Never send proofs, operation bytes or other request data as process arguments. */
 function invoke(binary: string, args: string[], request?: unknown): unknown {
   const input = request === undefined ? '' : JSON.stringify(request);
-  if (Buffer.byteLength(input) > 2097152) throw new Error('input limit');
+  if (Buffer.byteLength(input) > 2097152) throw new InputLimit('input limit');
   const result = spawnSync(binary, args, {
     input, encoding: 'utf8', shell: false, timeout: 10000, maxBuffer: 2097152,
   });
-  if (result.error || result.signal) throw new Unavailable('Native gate unavailable');
+  const errorCode = result.error && 'code' in result.error ? result.error.code : undefined;
+  if ((errorCode === 'ENOENT' || errorCode === 'ENOTDIR') && !existsSync(binary)) {
+    throw new MissingExecutable('Native gate program was not found. Check the WEBMCP_AGENT_ID path.');
+  }
+  if (result.error || result.signal) {
+    throw new Unavailable('Could not execute the native gate. Check permissions and runtime dependencies.');
+  }
   return response(args[0], result.status, result.stdout);
 }
 
 function response(command: string, code: number | null, stdout: string): unknown {
   const denial = command === 'authorize' && code === 1;
-  if (code !== 0 && !denial) throw new Unavailable('Native command refused');
+  if (code !== 0 && !denial) throw new Unavailable('Native gate command failed. Run agent-id doctor directly.');
   let output;
-  try { output = JSON.parse(stdout); } catch { throw new Unavailable('Invalid native response'); }
+  try { output = JSON.parse(stdout); } catch { throw new Unavailable(invalidResponse); }
   if (command === 'authorize' && output?.allowed !== !denial) throw new Unavailable('Inconsistent decision');
   return output;
 }
 
 export function doctor(binary?: string) {
-  return z.object({ status: z.literal('ready'), lean: z.string(), profile: z.literal('webmcp-id/2') })
-    .parse(invoke(executable(binary), ['doctor']));
+  const result = z.object({ status: z.literal('ready'), lean: z.string(), profile: z.literal('webmcp-id/2') })
+    .safeParse(invoke(executable(binary), ['doctor']));
+  if (!result.success) throw new Unavailable(invalidResponse);
+  return result.data;
 }
 
 function encodeOperation(input: Operation) {
@@ -110,36 +131,34 @@ export class AgentGate {
   withdraw(kind: Withdrawal, value: string) { ok.parse(this.#command('withdraw', { kind, value })); }
   challenge(input: Operation) { return hash.parse(this.#command('challenge', encodeOperation(input))); }
 
-  #checkSignature(kind: Kind, raw: string) {
-    const { kid } = unpack(kind, raw);
-    // Cache only public key material. Lean rechecks eligibility and withdrawal in every transaction.
+  // Cache only public keys. Every transaction in Lean rechecks eligibility and withdrawal.
+  #resolvePin = (kid: string) => {
     const pin = this.#publicKeys.get(kid) ?? this.keyStatus(kid).pin.identity;
-    if (!verifySignature(kind, raw, pin)) throw new Error('invalid signature');
-  }
-
-  #request(input: unknown, op: Operation) {
-    const request = presentation.parse(input);
-    for (const grant of request.chain) this.#checkSignature('grant', grant);
-    this.#checkSignature('invocation', request.proof);
-    if (request.approval !== undefined) this.#checkSignature('approval', request.approval);
-    return { presentation: request, operation: encodeOperation(op) };
-  }
+    this.#publicKeys.set(kid, pin);
+    return pin;
+  };
 
   review(input: unknown, op: Operation): Actor {
     const inferred = describe(op).hash;
-    const result = actor.parse(this.#command('review', this.#request(input, op)));
+    const request = presentation.parse(input);
+    checkSignatures(request, this.#resolvePin);
+    const result = actor.parse(this.#command('review', { presentation: request, operation: encodeOperation(op) }));
     if (result.operation !== inferred) throw new Error('operation');
     return result;
   }
 
   authorize(input: unknown, op: Operation): Decision {
+    const request = presentation.safeParse(input);
+    const operationInput = operation.safeParse(op);
+    if (!request.success || !operationInput.success) return { allowed: false, reason: 'invalid' };
     try {
-      const inferred = describe(op).hash;
-      const result = decision.parse(this.#command('authorize', this.#request(input, op)));
-      if (result.allowed && result.actor.operation !== inferred) return { allowed: false, reason: 'operation' };
+      const body = { presentation: request.data, operation: encodeOperation(operationInput.data) };
+      const result = decision.parse(this.#command('authorize', body));
+      checkDecision(result, request.data, operationInput.data, this.#resolvePin);
       return result;
     } catch (error) {
-      return { allowed: false, reason: error instanceof Unavailable ? 'unavailable' : 'invalid' };
+      // The native transaction may have committed even if we cannot confirm its response.
+      return { allowed: false, reason: error instanceof InputLimit ? 'invalid' : 'unavailable' };
     }
   }
 
@@ -147,15 +166,15 @@ export class AgentGate {
   authorizeBatch(items: BatchItem[]): BatchResult[] {
     const parsed = z.array(item).min(1).max(64).parse(items);
     if (new Set(parsed.map(i => i.id)).size !== parsed.length) throw new Error('Duplicate batch ID');
-    const body = parsed.map(i => ({ id: i.id, ...this.#request(i.presentation, i.operation) }));
-    const results = z.array(batchResult).length(body.length).parse(this.#command('batch', body));
-    results.forEach(({ id, decision }, i) => {
-      if (id !== parsed[i].id ||
-          (decision.allowed && decision.actor.operation !== describe(parsed[i].operation).hash)) {
-        throw new Unavailable('Inconsistent batch decision');
-      }
-    });
-    return results;
+    const body = parsed.map(i => ({ ...i, operation: encodeOperation(i.operation) }));
+    try {
+      const results = z.array(batchResult).length(body.length).parse(this.#command('batch', body));
+      checkBatch(results, parsed, this.#resolvePin);
+      return results;
+    } catch (error) {
+      if (error instanceof InputLimit) throw error;
+      throw new Unavailable('Batch outcome uncertain. Reconcile reservations before retrying.');
+    }
   }
 
   history(after = 0, limit = 1000): Receipt[] {
