@@ -1,5 +1,11 @@
 # Changes
 
+## 2.2.0 · 2026-12-22 · local evaluation
+
+- Added `agent-id preview DB` and `AgentGate.preview` to show remaining calls, money and shortfalls for each grant on a verified proposal. A preview reserves nothing. Authorization checks the current state again.
+- Added two Lean theorems relating successful debits to shortfalls and remaining capacity. The packaged walkthroughs pair a trusted invoice record with the active worker, reviewer and allowances.
+- Existing decisions, receipt fields, signed messages and stored data remain compatible. Independent release assessment remains open.
+
 ## 2.1.0 · 2026-12-22 · local evaluation
 
 - Preserved independent native decisions and receipts in Node batches with unenrolled signers. The adapter checks every proposed allow against the signatures, actor, operation and proof references before returning the batch. A failed response check may follow a committed reservation.

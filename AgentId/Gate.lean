@@ -85,22 +85,37 @@ private def checkApproval (c : Context) (req : Presentation) (rule : Rule) (proo
       a.iat ≥ proof.iat && a.exp ≤ proof.exp) "approval"
   | _, _ => throw "approval"
 
-private structure Pending where
+structure BudgetBalance where
+  currency : String
+  remainingMinor : Nat
+  shortfallMinor : Nat
+  deriving ToJson, BEq
+
+structure GrantBalance where
+  grantRef : String
+  holder : String
+  callsRemaining : Nat
+  callsShortfall : Nat
+  budget? : Option BudgetBalance
+  deriving ToJson, BEq
+
+structure Preview where
+  observedAt : Nat
+  proofRef : String
+  actor : Actor
+  balances : List GrantBalance
+  deriving ToJson
+
+private structure Proposal where
   actor : Actor
   challengeKey : String
-  debits : List (String × Usage × Nat)
+  links : List (Signed Grant)
+  cost : Nat
+  rule : Rule
+  proof : Invocation
 
-private def balance (db : Store) (cost : Nat) (link : Signed Grant) :
-    Check (String × Usage × Nat) := do
-  let key := "usage:" ++ link.ref
-  let g := link.value
-  let previous ← readStored (α := Usage) db key
-  let budget := (g.budget?.map Money.minor).getD 0
-  let some next := debit g.calls budget cost (previous.getD {}) | throw "exhausted"
-  return (key, next, g.exp)
-
-private def evaluate (c : Context) (req : Presentation) (op : Operation) (reviewOnly : Bool) :
-    Check Pending := do
+/-- Establish eligibility before any quota information is returned. -/
+private def proposal (c : Context) (req : Presentation) (op : Operation) : Check Proposal := do
   let operation ← checkResult (intent op c.policy.audience)
   let links ← checkGrants c req.chain
   let leaf :: _ := links | throw "invalid"
@@ -118,14 +133,51 @@ private def evaluate (c : Context) (req : Presentation) (op : Operation) (review
   need ((← c.db.read challengeKey) == some (c.revision ++ operation)) "challenge"
   live c.db "cancel" g.mission
   live c.db "disablePrincipal" g.principal
-  let debits ← links.mapM (balance c.db ((op.charge?.map Money.minor).getD 0))
-  unless reviewOnly do checkApproval c req rule p
   let actor : Actor := {
     authority := c.policy.authority, principal := g.principal, mission := g.mission, agent := p.iss
     keyId := s.kid, grantRefs := links.reverse.map (·.ref), operation
     proofExpiresAt := p.exp, approver? := rule.approver?
   }
-  return ⟨actor, challengeKey, debits⟩
+  return ⟨actor, challengeKey, links, (op.charge?.map Money.minor).getD 0, rule, p⟩
+
+private def account (db : Store) (link : Signed Grant) : IO (String × Usage × Nat) := do
+  let key := "usage:" ++ link.ref
+  let previous ← readStored (α := Usage) db key
+  return (key, previous.getD {}, (link.value.budget?.map Money.minor).getD 0)
+
+private def remaining (db : Store) (cost : Nat) (link : Signed Grant) : IO GrantBalance := do
+  let (_, used, budget) ← account db link
+  let g := link.value
+  -- A saturated subtraction must not conceal inconsistent stored usage.
+  unless used.calls ≤ g.calls && used.spent ≤ budget do throw (IO.userError "unavailable")
+  let cap := capacity g.calls budget cost used
+  let money := g.budget?.map fun b =>
+    BudgetBalance.mk b.currency cap.minorRemaining cap.minorShortfall
+  return ⟨link.ref, g.sub, cap.callsRemaining, cap.callsShortfall, money⟩
+
+/-- Observe a single proposal's shared limits. No approval, reservation or permission is issued. -/
+def preview (path : String) (req : Presentation) (op : Operation) : IO Preview := do
+  if req.approval?.isSome then throw (IO.userError "approval")
+  transaction path fun c => do
+    c.db.prune c.time.toUInt64
+    let checked ← asIO (← (proposal c req op).run)
+    let balances ← checked.links.reverse.mapM (remaining c.db checked.cost)
+    return ⟨c.time, sha req.proof, checked.actor, balances⟩
+
+private structure Pending where
+  actor : Actor
+  challengeKey : String
+  debits : List (String × Usage × Nat)
+
+private def evaluate (c : Context) (req : Presentation) (op : Operation) (reviewOnly : Bool) :
+    Check Pending := do
+  let checked ← proposal c req op
+  let debits ← checked.links.mapM fun link => do
+    let (key, used, budget) ← account c.db link
+    let some next := debit link.value.calls budget checked.cost used | throw "exhausted"
+    return (key, next, link.value.exp)
+  unless reviewOnly do checkApproval c req checked.rule checked.proof
+  return ⟨checked.actor, checked.challengeKey, debits⟩
 
 /-- Authenticate the proposed action for the approval UI. No permission is consumed or granted. -/
 def review (path : String) (req : Presentation) (op : Operation) : IO Actor :=

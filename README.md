@@ -64,10 +64,12 @@ Keep the kit in trusted storage. It contains the full history of that revision. 
 1. **Enroll keys.** A trusted operator verifies the sponsor, role, identifier, key and expiry. Public discovery never grants authority.
 2. **Translate consent.** A broker signs a short-lived grant for an authenticated principal, exact permission tuples and a named mission. Further delegation defaults to disabled. Every handoff must reduce the remaining depth and stay within the parent's authority.
 3. **Request proof.** Construct the expected operation on the server from trusted routing, the canonical URL including query, exact consumed body, content type and price. Require the worker to sign the grant reference, challenge and operation digest.
-4. **Check approval.** Use `review` to show verified context and the real operation to a separate reviewer when required. Obtain approval for that exact presentation.
+4. **Check approval.** Use `preview` to show the verified worker, exact operation and remaining allowance on each grant to an authenticated reviewer. Collect a separate approval for that presentation when required.
 5. **Authorize once.** Require successful processing and an explicit `allowed=true` on the matching decision. The gate checks the live policy, withdrawals and every ancestor's allowance in one transaction. The application still owns execution, idempotency and settlement.
 
-Lean callers can `import AgentId`. [AgentId/Example.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Example.lean) demonstrates the API. [AgentId/Model.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Model.lean) contains six machine-checked theorems about debit limits, final use, scope, context, time, depth, calls and budget narrowing. The proofs cover pure functions used by the gate. Cryptography, parsing, storage, concurrency, clocks and service integration require separate assurance.
+For example, a worker with USD 6.00 remaining can still be short on a USD 4.00 request. If another worker spent USD 4.00 from their shared USD 7.00 grant, the parent has only USD 3.00 left. [Preview the proposal](docs/native.md#complete-local-example) to see the parent's USD 1.00 shortfall. A preview reserves nothing. The next decision uses the balances at authorization time.
+
+Lean callers can `import AgentId`. [AgentId/Example.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Example.lean) demonstrates the API. [AgentId/Model.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Model.lean) contains eight machine-checked theorems about shortfalls, remaining amounts, debit limits, final use, scope, context, time, depth, calls and budget narrowing. The proofs cover pure functions used by the gate. Cryptography, parsing, storage, concurrency, clocks and service integration require separate assurance.
 
 ## Deployment boundaries
 

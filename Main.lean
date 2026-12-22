@@ -46,6 +46,7 @@ private def ledger (command path : String) : IO Json := do
     return toJson (← authorizeBatch path requests)
   | "authorize" => return toJson (← authorize path (← param data "presentation") (← param data "operation"))
   | "review" => return toJson (← review path (← param data "presentation") (← param data "operation"))
+  | "preview" => return toJson (← preview path (← param data "presentation") (← param data "operation"))
   | "withdraw" => withdraw path (← param data "kind") (← param data "value")
   | "history" => return toJson (← history path (← param data "after") (← param data "limit"))
   | _ => throw (IO.userError "unknown command")

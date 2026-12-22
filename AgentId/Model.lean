@@ -95,6 +95,20 @@ structure Usage where
   spent : Nat := 0
   deriving FromJson, ToJson, BEq
 
+structure Capacity where
+  callsRemaining : Nat
+  callsShortfall : Nat
+  minorRemaining : Nat
+  minorShortfall : Nat
+  deriving BEq, Repr
+
+/-- Remaining capacity before a debit and the shortfalls for that debit. -/
+def capacity (limit budget amount : Nat) (u : Usage) : Capacity where
+  callsRemaining := limit - u.calls
+  callsShortfall := u.calls + 1 - limit
+  minorRemaining := budget - u.spent
+  minorShortfall := u.spent + amount - budget
+
 def below (child parent : Option Money) : Bool :=
   match child, parent with
   | none, _ => true
@@ -115,6 +129,16 @@ def debit (limit budget amount : Nat) (u : Usage) : Option Usage :=
     some ⟨u.calls + 1, u.spent + amount⟩
   else none
 
+theorem capacity_matches_debit (limit budget amount : Nat) (u : Usage) :
+    (capacity limit budget amount u).callsShortfall = 0 ∧
+      (capacity limit budget amount u).minorShortfall = 0 ↔
+    (debit limit budget amount u).isSome = true := by
+  change u.calls + 1 - limit = 0 ∧ u.spent + amount - budget = 0 ↔ _
+  rw [Nat.sub_eq_zero_iff_le, Nat.sub_eq_zero_iff_le, Nat.succ_le_iff]
+  by_cases within : u.calls < limit ∧ u.spent + amount ≤ budget
+  · simp [debit, within]
+  · simp [debit, within]
+
 theorem debit_preserves_limits {cap budget amount : Nat} {before after : Usage}
     (accepted : debit cap budget amount before = some after) :
     after.calls ≤ cap ∧ after.spent ≤ budget ∧
@@ -126,6 +150,20 @@ theorem debit_preserves_limits {cap budget amount : Nat} {before after : Usage}
     rename_i h
     exact ⟨h.1, h.2, rfl, rfl⟩
   · contradiction
+
+theorem debit_consumes_remaining {limit budget amount : Nat} {before after : Usage}
+    (accepted : debit limit budget amount before = some after) :
+    (capacity limit budget amount after).callsRemaining + 1 =
+        (capacity limit budget amount before).callsRemaining ∧
+      (capacity limit budget amount after).minorRemaining + amount =
+        (capacity limit budget amount before).minorRemaining := by
+  obtain ⟨callsWithin, spentWithin, callsIncrement, spentIncrement⟩ :=
+    debit_preserves_limits accepted
+  rw [callsIncrement] at callsWithin
+  rw [spentIncrement] at spentWithin
+  simp only [capacity, callsIncrement, spentIncrement, ← Nat.sub_sub]
+  exact ⟨Nat.sub_add_cancel (Nat.le_sub_of_add_le' callsWithin),
+    Nat.sub_add_cancel (Nat.le_sub_of_add_le' spentWithin)⟩
 
 theorem last_call_consumes_allowance {cap budget amount : Nat} {u next : Usage}
     (last : u.calls + 1 = cap) (ok : debit cap budget amount u = some next) :

@@ -19,6 +19,9 @@ The decision point is a Lean 4 library or local executable called by a trusted s
 | REQ-013 | When an operator requests help or version information, both tools shall respond without reading a request or opening a ledger. The native CLI shall explain each denial code locally. Invalid commands shall exit with status 2. |
 | REQ-014 | When an authorization response is lost, the packaged recovery exercise shall locate reservations in verified history by proof digest, compare them with independent business records and leave uncertain effects paused. |
 | REQ-015 | When building a candidate, keep restored trees outside the working source tree. An operator shall be able to verify the expected revision and install and run both matching packages from the kit. An interrupted client download shall leave the final destination free for a retry. A repeated installation shall preserve the existing kit. |
+| REQ-016 | When a trusted service previews a verified proposal before approval, return the observation time, invocation digest, actor, remaining calls and optional funds, and shortfalls for that exact operation on each submitted grant in root-to-leaf order. Report dynamic exhaustion. Reject other ineligible requests and attached approvals without returning balances. |
+| REQ-017 | Repeated previews shall leave unexpired challenges, live grant usage and event history unchanged. Normal expiry cleanup may remove expired records. At authorization, recheck current state after any sibling spending. Lean shall prove that both shortfalls vanish exactly when the pure debit succeeds and that an accepted debit reduces the remaining amounts exactly. |
+| REQ-018 | The Node adapter shall verify the preview against the signed presentation and trusted operation. Installed examples shall pair the receiving service's business context with an identified worker, reviewer, observation time and remaining allowances, then require fresh authorization. |
 
 ## Trust boundaries
 

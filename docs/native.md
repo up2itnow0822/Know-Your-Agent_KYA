@@ -68,6 +68,8 @@ jq -n --slurpfile grant root.json --slurpfile holder worker.json --slurpfile sco
     budget:{currency:"USD",minor:600}}}' |
   "$bin" delegate planner.key did:web:planner.example > leaf.json
 
+# Disposable receiver-owned invoice snapshot and trusted price for revision 1.
+printf '%s\n' '{"invoice":42,"payee":"Example Supplies","revision":1}' > invoice.json
 printf '%s' '{"invoice":42}' > body.bin
 body=$(base64 -w0 body.bin | tr '+/' '-_' | tr -d '=')
 jq --arg body "$body" '. + {target:"https://invoices.example/42?revision=1",
@@ -79,8 +81,27 @@ jq -s '{chain:.[0:2], nonce:.[2], operation:.[3]}' root.json leaf.json nonce.jso
 jq -s '{presentation:.[0], operation:.[1]}' proposed.json operation.json > review.json
 "$bin" review "$db" < review.json |
   jq -e '.principal == "account-7" and .approver == "did:web:reviewer.example"'
+"$bin" preview "$db" < review.json > preview.json
+jq -e '.actor.agent == "did:web:worker.example" and
+  (.balances | map({holder,callsRemaining,callsShortfall,budget})) == [
+    {holder:"did:web:planner.example",callsRemaining:3,callsShortfall:0,
+      budget:{currency:"USD",remainingMinor:700,shortfallMinor:0}},
+    {holder:"did:web:worker.example",callsRemaining:2,callsShortfall:0,
+      budget:{currency:"USD",remainingMinor:600,shortfallMinor:0}}]' preview.json
 
-# Local demonstration only. In production an independent service confirms the exact action.
+# Selected fields for the authenticated staff response, never raw tokens or body bytes.
+jq -e --slurpfile invoice invoice.json --slurpfile body body.bin \
+  '.resource == ("invoice:" + ($invoice[0].invoice | tostring)) and
+   $invoice[0].invoice == $body[0].invoice and
+   .target == ("https://invoices.example/" + ($invoice[0].invoice | tostring) +
+     "?revision=" + ($invoice[0].revision | tostring))' operation.json >/dev/null
+jq --slurpfile invoice invoice.json --slurpfile op operation.json \
+  '{invoice:$invoice[0], action:$op[0].action, method:$op[0].method, target:$op[0].target,
+    charge:$op[0].charge, principal:.actor.principal, mission:.actor.mission,
+    worker:.actor.agent, reviewer:.actor.approver,
+    observedAt, proofExpiresAt:.actor.proofExpiresAt, balances}' preview.json
+
+# Simulated approval with disposable keys only, after inspecting the display above.
 "$bin" approve reviewer.key did:web:reviewer.example < review.json > approved.json
 jq -s '{presentation:.[0], operation:.[1]}' approved.json operation.json > request.json
 "$bin" authorize "$db" < request.json > result.json
@@ -92,6 +113,18 @@ status=0
 [[ "$status" == 1 ]]
 jq -e '.allowed == false and .reason == "challenge"' repeated.json
 
+# A fresh proof exposes shortfalls without reserving another call or recording a decision.
+"$bin" challenge "$db" < operation.json > next-nonce.json
+jq -s '{chain:.[0:2], nonce:.[2], operation:.[3]}' root.json leaf.json next-nonce.json operation.json |
+  "$bin" present worker.key did:web:worker.example > next-proposed.json
+jq -s '{presentation:.[0], operation:.[1]}' next-proposed.json operation.json |
+  "$bin" preview "$db" > shortfall.json
+jq -e '(.balances | map({callsRemaining,callsShortfall,budget})) == [
+  {callsRemaining:2,callsShortfall:0,
+    budget:{currency:"USD",remainingMinor:300,shortfallMinor:100}},
+  {callsRemaining:1,callsShortfall:0,
+    budget:{currency:"USD",remainingMinor:200,shortfallMinor:200}}]' shortfall.json
+
 jq '{kind:"revoke", value:.actor.grantRefs[0]}' result.json | "$bin" withdraw "$db"
 printf '%s\n' '{"after":0,"limit":100}' | "$bin" history "$db" | jq '[.[].event.kind]'
 checkpoint=$("$bin" audit "$db" | jq -er '.checkpoint')
@@ -99,7 +132,7 @@ checkpoint=$("$bin" audit "$db" | jq -er '.checkpoint')
 )
 ```
 
-The first three checks print `true` for enrollment, the review context and the allowed reservation. The fourth confirms refusal of a repeated proof. The history starts with initialization and four enrollments, followed by an allow, a denial and a withdrawal. The final command checks the current audit head. In a real deployment, retain the checkpoint independently.
+The checks cover enrollment, verified context, initial balances, the allowed reservation, refusal of a repeated proof and subsequent budget shortfalls. The selected-field JSON is the receiver's display before signing. The history starts with initialization and four enrollments, followed by an allow, a denial and a withdrawal. Neither preview adds a decision. The final command checks the current audit head. In a real deployment, retain the checkpoint independently.
 
 ## Process contract
 
@@ -122,6 +155,7 @@ Invoke the executable directly with a trusted argument list. Fix the executable,
 | `challenge DB` | Operation | One-use nonce as a JSON string |
 | `present KEY DID` | `{chain,nonce,operation}` | Presentation containing `chain` and `proof` |
 | `review DB` | `{presentation,operation}` | Verified action context including agent, principal, mission, grant references and required approver if configured |
+| `preview DB` | `{presentation,operation}` with no attached approval | `{observedAt,proofRef,actor,balances}` with the invocation digest, verified context and remaining allowance for every grant in root-to-leaf order |
 | `approve KEY DID` | `{presentation,operation}` | Presentation with a signed `approval` |
 | `authorize DB` | `{presentation,operation}` | Decision. An allow includes `actor` and `receipt` |
 | `batch DB` | Array of 1–64 objects `{id,presentation,operation}` | Ordered array of `{id,decision}`. Read each decision separately |
@@ -172,7 +206,13 @@ The authority establishes consent and selects the principal, tenant, mission and
 - A grant covers 1–16 scopes, 1–1,000,000 calls and up to three handoffs. Depth defaults to zero. A root lasts at most 900 seconds, the default. Child grants inherit the remaining lifetime unless explicitly shortened. The child must reduce depth and can only narrow permissions and ceilings. Submit grants in root-to-leaf order with a distinct holder key at each step. For a direct grant, present a one-element chain and skip delegation.
 - Use a positive integer `minor` up to 9,007,199,254,740,991 and a three-letter uppercase `currency`. The application defines minor units and permitted currencies. A rule with `maxCharge` requires an operation charge and funding in the same currency from every grant. For unpriced actions omit the rule's `maxCharge` and the operation's `charge`. Omitting a child's budget removes its monetary authority.
 - Each accepted call debits every ancestor and the leaf. Issuing a second root creates a separate allowance even for the same mission. Make issuance idempotent at the broker. Keep any mission-wide aggregate limits there.
-- For rules with an approver, verify the presentation using `review` and show the user the actual operation, price, recipient and verified context. Authenticate the reviewer independently before allowing `approve`. Signing commands cannot check live ledger state. Review checks current eligibility without validating an approval, reserving funds or granting access. If the rule omits `approver`, send the proposed presentation directly to `authorize`. Unrequested approvals are refused.
+- For rules with an approver, call `preview` with the trusted operation and preapproval presentation, then show authenticated staff the receiver's invoice fields, revision, exact charge, verified worker and required reviewer, proof expiry and per-link balances. Never expose tokens or log raw bodies. Check invoice fields against the actual request and trusted business records for that revision. Authenticate the reviewer independently before allowing `approve`. If the rule omits `approver`, send the proposed presentation directly to `authorize`. Unrequested approvals are refused.
+
+`preview` verifies current eligibility and reads all balances in one transaction. `observedAt` is Unix seconds. Each balance has `grantRef`, the holder DID, `callsRemaining` and `callsShortfall` of zero or one. A funded link also has `budget` with `currency`, `remainingMinor` and `shortfallMinor` for this exact charge. Zero is a remaining balance, while an omitted budget means no monetary authority. Rows remain available on dynamic exhaustion. Static policy, challenge, cancellation or other eligibility failures produce no balance rows. An error leaves the work paused.
+
+Present each link separately. The root and leaf constrain the same operation, so adding their balances or shortfalls is misleading. Pause if any row is short. Preview reserves nothing and grants no permission. The proof expiry is only an upper bound, and the challenge or a key may expire sooner. `review` returns verified context without balances when the request fits. On dynamic exhaustion it exits 2 with `exhausted`. Use `preview` on the proposal before approval to identify the limiting grant.
+
+An authenticated reviewer may approve this exact action, request a change, or decline. A changed amount, recipient, revision or other bound input requires a new operation, challenge and proof followed by a fresh preview. Decline or cancellation never invokes the signing command. Implement those choices in the staff service and apply the appropriate withdrawal when cancelling authority. Sign only an explicit approval of the displayed action, then call `authorize` at execution to check current state again.
 
 ### Bind the operation at the receiving tool
 
