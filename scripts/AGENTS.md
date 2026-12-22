@@ -9,6 +9,8 @@ The root Makefile owns native builds. This directory owns Lean setup, package ve
 ## Local Contracts
 - Keep the native archive rebuildable without Git or Node. Include every script used by the extracted archive and check its contents against the source.
 - Use a clean, complete SHA-256 checkout for source retention. Preserve existing snapshots. Build candidate packages from the recovered commit.
+- Restore source only in an external directory created by `release_scratch`. Keep final publication staging in `.lake/release` on the destination filesystem.
+- Run `check-cli.sh` against the installed client and native binary. Include the lost-response drill in each native archive and run it via `check-release.sh`. Run `check-install.sh` on the assembled kit before retaining it. Preserve the empty-cache retry and the installed README demo in that check.
 - Keep keys, ledgers and presentations in disposable private directories. Retain only the tested packages, Git bundle, commit ID and checksums.
 
 ## Work Guidance

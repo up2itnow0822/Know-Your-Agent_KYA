@@ -1,0 +1,41 @@
+COMMAND: bash -ec set -euo pipefail
+test "$(git -C "$SOURCE_COPY" rev-parse HEAD)" = "$(git rev-parse HEAD)"
+test -f "$SOURCE_COPY/tests/compat.test.ts"
+case "$(realpath "$SOURCE_COPY")/" in "$PWD"/*) exit 1;; esac
+expected=$(git ls-files "tests/*.test.ts" | LC_ALL=C sort)
+for mode in all scoped; do
+  args=()
+  if [[ $mode == scoped ]]; then args=(--dir tests); fi
+  found=$(node_modules/.bin/vitest list --filesOnly "${args[@]}" | LC_ALL=C sort)
+  test "$found" = "$expected"
+  echo "PASS $mode discovery matched the tracked tests while a candidate was building"
+  echo "$found"
+done
+test -f "$SOURCE_COPY/tests/compat.test.ts"
+WEBMCP_AGENT_ID="$PWD/.lake/release/agent-id" npm test
+EXIT_CODE: 0
+DURATION_MS: 57844
+HEAD_SHA: f39cc889db29cee547502f9d5a1080c72dc3e4cf7a9c8f44d1a61aa4363daf4b
+--- STDOUT ---
+PASS all discovery matched the tracked tests while a candidate was building
+tests/compat.test.ts
+tests/identity.test.ts
+PASS scoped discovery matched the tracked tests while a candidate was building
+tests/compat.test.ts
+tests/identity.test.ts
+
+> webmcp-id@2.1.0 test
+> vitest run --dir tests
+
+
+ RUN  v4.1.2 /workspace/Know-Your-Agent_KYA
+
+
+ Test Files  2 passed (2)
+      Tests  62 passed (62)
+   Start at  03:54:49
+   Duration  48.70s (transform 3.82s, setup 0ms, import 7.35s, tests 43.96s, environment 0ms)
+
+
+--- STDERR ---
+

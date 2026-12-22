@@ -43,5 +43,5 @@ release: check
 	.lake/release/agent-id doctor
 	cp "$$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
 	cp "$$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
-	tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+	tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/check-reconciliation.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
 	cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS

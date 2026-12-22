@@ -16,7 +16,8 @@ try {
   const archive = packed.trim().split('\n').at(-1);
   assert.match(archive, /^webmcp-id-[0-9.]+\.tgz$/);
   assert.doesNotMatch(run('tar', '-tzf', archive), /\/AGENTS\.md$/m);
-  const { devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const { version, devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.equal(archive, `webmcp-id-${version}.tgz`);
   writeFileSync(join(cwd, 'package.json'), JSON.stringify({
     private: true, type: 'module',
     devDependencies: { typescript: devDependencies.typescript, '@types/node': devDependencies['@types/node'] },
@@ -45,6 +46,10 @@ try {
   writeFileSync(join(cwd, 'walkthrough.mjs'), snippets[0][1]);
   assert.match(run(process.execPath, 'walkthrough.mjs'), /^did:web:/);
   const cli = join(cwd, 'node_modules/.bin/webmcp-id');
+  assert.equal(run(cli, '--version').trim(), version);
+  assert.equal(run(env.WEBMCP_AGENT_ID, '--version').trim(), version);
+  const checks = run('bash', resolve('scripts/check-cli.sh'), env.WEBMCP_AGENT_ID, cli);
+  process.stdout.write(checks);
   const doctor = JSON.parse(run(cli, 'doctor'));
   const demo = JSON.parse(run(cli, 'demo'));
   assert.equal(doctor.status, 'ready');

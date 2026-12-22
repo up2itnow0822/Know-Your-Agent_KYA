@@ -1,4 +1,5 @@
 import AgentId
+import AgentId.Cli
 import AgentId.Example
 
 open Lean AgentId
@@ -56,6 +57,9 @@ private def dispatch (args : List String) : IO Json := do
   | ["doctor"] =>
     let _ ← Example.run
     return Json.mkObj [("status","ready"),("lean", Lean.versionString),("profile","webmcp-id/2")]
+  | ["explain", reason] =>
+    let some explanation := Cli.explain reason | throw (IO.userError "unknown denial reason")
+    return explanation
   | ["keygen", file, name] =>
     unless validDid name do throw (IO.userError "invalid DID")
     return toJson (Identity.mk name (← createKey file))
@@ -67,13 +71,7 @@ private def dispatch (args : List String) : IO Json := do
   | [command, path] => ledger command path
   | _ => throw (IO.userError "use agent-id --help")
 
-def main (args : List String) : IO UInt32 := do
-  if args == ["--help"] then
-    IO.println "agent-id demo | doctor | keygen|public|document|issue|delegate|present|approve KEY DID"
-    IO.println "agent-id init|policy|enroll|status|challenge|review|authorize|withdraw|history DB | audit DB [CHECKPOINT]"
-    IO.println "agent-id batch DB | audit-from DB"
-    IO.println "Read one JSON value from stdin. Check allowed=true per decision. See docs/native.md."
-    return 0
+private def run (args : List String) : IO UInt32 := do
   try
     let result ← dispatch args
     IO.println result.compress
@@ -81,4 +79,23 @@ def main (args : List String) : IO UInt32 := do
     return 0
   catch err =>
     IO.eprintln ("agent-id: " ++ err.toString)
+    return 2
+
+def main (args : List String) : IO UInt32 := do
+  match args with
+  | ["--help"] => IO.println Cli.help; return 0
+  | ["--version"] => IO.println Cli.version; return 0
+  | command :: operands =>
+    let some usage := Cli.findCommand command | do
+      IO.eprintln "agent-id: unknown command. Run agent-id --help."
+      return 2
+    if operands == ["--help"] then
+      IO.println usage.help
+      return 0
+    unless usage.accepts operands.length do
+      IO.eprintln ("Usage: " ++ usage.usage ++ "\nRun agent-id " ++ usage.name ++ " --help for details.")
+      return 2
+    run args
+  | [] =>
+    IO.eprintln "Usage: agent-id COMMAND [ARGS]\nRun agent-id --help for commands."
     return 2

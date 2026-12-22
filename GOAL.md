@@ -1,9 +1,9 @@
 <!-- ue:goal v1 -->
 # Goal: Know Your Agent
 
-**Status:** blocked
+**Status:** active
 **Phase:** build
-**Current version:** v2.0.0
+**Current version:** v2.1.0
 **Empty review rounds:** 0
 **Next review:** none
 **Schedule reviews:** no
@@ -17,15 +17,28 @@ Give a receiving tool an enforceable answer to three questions. Which agent is c
 
 Directories identify sponsors, workload identity binds keys to running software and access tokens carry permissions. A delegated tool also needs proof tied to a single operation and a current view of spending and cancellation across workers. See the [market comparison](docs/research/market.md) and [design decision](docs/research/decision.md).
 
+The [OPA CLI](https://www.openpolicyagent.org/docs/cli#eval) exposes explanations alongside decisions. [MCP elicitation](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) distinguishes the start of an interaction from its completion. Our local trials exposed two related needs. Explain a refusal without opening the ledger, and show exactly how to distinguish an authorization reservation from a completed business action.
+
 ## Assumptions
 
 Linux x86-64 is the native target. The optional Node client shares the same Lean decision point. Each tenant and origin has one authoritative ledger. Operators provide identity proofing, authenticated transport, consent, key custody and downstream execution.
 
+The exercises use disposable local identities, a private ledger and the packaged binaries. They measure the evaluation workflow. There is no production usage sample.
+
 ## Versions
+
+### v2.1.0 · verifiable decisions and recovery (local evaluation)
+
+- [x] Return each native decision in a mixed Node batch and verify every allow against the submitted request. UAT-02 verified ordered receipts and 62 client tests on `f39cc889db29`.
+- [x] Explain setup failures and all refusal reasons without reading a request. UAT-04 checked help, usage and version on both CLIs, all 12 native denial explanations and the Node setup diagnostics.
+- [x] Reconcile a discarded response against a protected checkpoint and an independent business record. The packaged UAT-05 drill confirmed an earlier booking and paused both affected requests.
+- [x] Install both archives for the selected revision. UAT-07 and UAT-09 confirmed a clean retry after a failed download, preserved an existing installation, ran the installed README examples and reinstalled the client offline.
+- [x] Run the candidate build alongside ordinary test discovery. UAT-10 found two tracked suites in both discovery modes. All 62 tests passed once.
+- [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 ### v2.0.0 · local evaluation
 
-- [x] Specify the trust model and [eleven acceptance requirements](SPEC.md).
+- [x] Specify the trust model and the first [eleven acceptance requirements](SPEC.md).
 - [x] Prove delegation and debit properties and exercise the full authorization flow with temporary identities.
 - [x] Test concurrent use, shared limits, cancellation, ordered batches and recovery.
 - [x] Install both packages, run the HTTP demo and exchange signed operations in both directions.
@@ -47,9 +60,15 @@ The KYA import retained the WebMCP ID 2 contract. A SHA-256 Git history required
 
 The first build produced no downloadable artifacts and the recovery exercise discarded its temporary bundle. Keep the tested packages and matching source together. Verify the batch limit and archive rebuild in every candidate build.
 
+- 2026-12-22 — Local evaluation of `39272ad5f405`. One unenrolled signer aborted a Node batch that Lean resolved as two independent decisions. Help attempted to read input or load the gate. A concurrent candidate build doubled discovery from 50 to 100 tests. Two different-model reviews also identified missing steps for installing a matched kit and reconciling a lost response. These observations informed v2.1.0. Release assessment remains open.
+
 ## Work log
 
 - 2026-12-15 — Imported the Lean gate and compatible client. Verified seven acceptance journeys, including a fresh install and recovery of the complete source history.
 - 2026-12-15 — Included the release check in the native package and added an eighth test to rebuild from the extracted archive.
 - 2026-12-15 — Restored the downloaded [Linux build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/49454551108) and verified both packages. Repeated all eight journeys offline on `1f4f4ae5475d` after fixing the batch test timing. Release assessment remains open.
 - 2026-12-15 — Traced the Daybreak resolution failure to the SHA-256 object format. GitHub resolved `2177927f4f2e` through its API and Git protocol, a SHA-1 client failed with `mismatched algorithms` and Codex Security CLI 0.13.0 recorded the full revision in an offline dry run and mock scan. Bill chose to run the real local scan himself. Next is triage of its findings.
+- 2026-12-22 — Reviewed the proposed changes and implementation with separate models. Added receipt correlation, duplicate and out-of-order checks, installed guidance and a lost-response drill. A receipt comparison timed out during simultaneous builds. Reusing the actual enrolled public pins within each fixture resolved the failure without extending the limit.
+- 2026-12-22 — Anvil passed all ten local journeys covering 15 requirements on `762de540c5f0`. The complete kit and a separate rebuild from the Linux archive both passed. Independent release assessment remains open.
+- 2026-12-22 — A further model critique identified two installation gaps. GitHub returned 2.0.0 for the then-current main revision while the guide assumed 2.1.0. An offline download with an empty cache left a partial directory that blocked a second attempt. Read the version from the trusted revision and stage both packages before publishing the local directory. The targeted retry, duplicate and installed README commands passed on a retained 2.1.0 kit.
+- 2026-12-22 — Verified revision selection with the authenticated GitHub API. Anvil rechecked all ten journeys on `f39cc889db29` after updating the installer and exercises. All 15 requirements have evidence. The independent release assessment is outstanding.

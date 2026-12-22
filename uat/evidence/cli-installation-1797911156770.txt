@@ -1,0 +1,24 @@
+COMMAND: bash scripts/check-install.sh
+EXIT_CODE: 0
+DURATION_MS: 21502
+HEAD_SHA: 762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e
+--- STDOUT ---
+
+added 4 packages in 4s
+2.1.0
+2.1.0
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"Zu3vI7B_POJuaSgnhjPH-KEXE04Stq5DM7FcswTkYi8","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS verified the earlier checkpoint and paged through the verified head
+PASS matched the allow receipt to the committed booking-101 record
+PASS found the booking-102 reservation with downstream outcome unknown
+PASS found no matching allow for booking-103 in the verified history
+PASS left both affected bookings paused without resubmitting or executing them
+
+added 4 packages in 3s
+PASS installed the matching kit, ran both demos and recovery, and reinstalled the client offline
+
+--- STDERR ---
+

@@ -19,7 +19,7 @@ For a single operation require both an `authorize` exit code of 0 and the JSON b
 
 For `batch`, assign a unique ID per item and keep the corresponding business request. Submit 1–64 items within the total input bound. Require exit 0, the expected number of results and the exact ordered IDs. Act only on items whose `decision.allowed` is the boolean `true`. The gate validates the envelope before processing, then commits **each decision independently** in order. A batch can succeed with no allowed items. A later denial leaves earlier debits in force.
 
-If the caller loses the response, some decisions may have committed. Pause the affected work and reconcile its receipts, proof digests, business idempotency keys and downstream results before retrying. Never infer that a missing response restored an allowance. Use separate business transactions if the application needs a group of effects to succeed or fail together.
+If the caller loses the response or cannot verify it, some decisions may have committed. Pause the affected work and [reconcile its receipts, proof digests, business idempotency keys and downstream results](docs/reconciliation.md) before retrying. Never infer that a missing response restored an allowance. Use separate business transactions if the application needs a group of effects to succeed or fail together.
 
 ## Single authoritative ledger
 

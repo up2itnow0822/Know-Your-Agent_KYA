@@ -1,0 +1,37 @@
+COMMAND: bash -ec npm ci --ignore-scripts --no-audit --no-fund && npm run verify
+EXIT_CODE: 0
+DURATION_MS: 86415
+HEAD_SHA: 762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e
+--- STDOUT ---
+
+added 50 packages in 6s
+
+> webmcp-id@2.1.0 verify
+> npm run build && npm run typecheck && npm test && node dist/cli.js doctor && node dist/cli.js demo
+
+
+> webmcp-id@2.1.0 build
+> tsc
+
+
+> webmcp-id@2.1.0 typecheck
+> tsc --noEmit && tsc -p tests/tsconfig.json
+
+
+> webmcp-id@2.1.0 test
+> vitest run --dir tests
+
+
+ RUN  v4.1.2 /workspace/Know-Your-Agent_KYA
+
+
+ Test Files  2 passed (2)
+      Tests  62 passed (62)
+   Start at  03:40:41
+   Duration  48.77s (transform 772ms, setup 0ms, import 1.47s, tests 47.68s, environment 0ms)
+
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+
+--- STDERR ---
+
