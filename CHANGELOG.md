@@ -4,7 +4,7 @@
 
 - Preserved independent native decisions and receipts in Node batches with unenrolled signers. The adapter checks every proposed allow against the signatures, actor, operation and proof references before returning the batch. A failed response check may follow a committed reservation.
 - Added help for individual commands, version checks, setup diagnostics and local denial explanations. Try `agent-id explain untrusted`.
-- Added a [matching kit installation](docs/install.md) and [lost-response drill](docs/reconciliation.md). Candidate builds restore the source outside the checkout to keep test discovery isolated.
+- Added a [matching kit installation](docs/install.md) and [lost-response drill](docs/reconciliation.md). Select a trusted main revision and stage the installation so an interrupted download can be retried. Candidate builds restore the source outside the checkout to keep test discovery isolated.
 - The WebMCP ID 2 profile and ledger format are unchanged. Independent release assessment remains open.
 
 ## 2.0.0 · 2026-12-15 · release candidate

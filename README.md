@@ -10,18 +10,15 @@ KYA continues WebMCP ID 2. The `agent-id` executable, `webmcp-id` npm package, s
 
 Use the [verified Linux x86-64 installation](docs/install.md) to install the native CLI and Node.js 24 client together from one tested kit. It checks the successful `main` build, GitHub's artifact digest and the kit's commit and fixed file checksums before installation. The same guide covers building from source when the Actions artifact has expired.
 
-After installation, check the versions and try both demos.
+In the shell where you ran the installation guide, check that both commands report the selected version and try both demos. To start a new shell, see the [installed paths](docs/install.md#install-both-packages-and-check-their-versions).
 
 ```sh
-install_root="$HOME/.local/share/kya/2.1.0"
-export WEBMCP_AGENT_ID="$install_root/agent-id"
 "$WEBMCP_AGENT_ID" --version
-"$install_root/client/node_modules/.bin/webmcp-id" --version
-# Both print 2.1.0.
+"$client" --version
 "$WEBMCP_AGENT_ID" doctor
 "$WEBMCP_AGENT_ID" demo
-"$install_root/client/node_modules/.bin/webmcp-id" doctor
-"$install_root/client/node_modules/.bin/webmcp-id" demo
+"$client" doctor
+"$client" demo
 ```
 
 The native demo creates temporary keys and a private ledger. A planner gives a worker a USD 6.00 allowance within a USD 7.00 grant. The tool requires separate approval and caps each operation at USD 5.00. The demo verifies the following decisions and the 11-entry audit history. No money moves. The client demo runs a separate HTTP example that returns 200, 403 and 403.

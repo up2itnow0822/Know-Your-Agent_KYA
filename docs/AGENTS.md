@@ -9,7 +9,7 @@ Describe the wire contract and provide runnable examples for native and Node.js 
 ## Local Contracts
 - `scripts/check-release.sh` extracts the `bash` and `sh` blocks from `native.md`. The second walkthrough reuses the temporary ledger from the first.
 - `scripts/package-check.mjs` runs exactly one `js` block from the installed `node.md` as an ES module.
-- `scripts/check-install.sh` runs the Bash block under **Install both packages and check their versions** in `install.md`. Keep its archive names and versions aligned with both manifests. `reconciliation.md` uses the packaged `scripts/check-reconciliation.sh` exercise.
+- `scripts/check-install.sh` runs the Bash block under **Install both packages and check their versions** in `install.md`. Derive versions from the trusted revision and stage both packages before installation. Check an interrupted install, retry and existing destination. `reconciliation.md` uses the packaged `scripts/check-reconciliation.sh` exercise.
 
 ## Work Guidance
 Match examples to the packaged commands and prerequisites. Keep the native seed format distinct from Node's encrypted key backup. Document the limits of the pure Lean proofs.
