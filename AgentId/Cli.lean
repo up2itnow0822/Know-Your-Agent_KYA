@@ -3,7 +3,7 @@ import Lean
 open Lean
 namespace AgentId.Cli
 
-def version : String := "2.3.0"
+def version : String := "2.4.0"
 
 structure Command where
   name : String
@@ -67,6 +67,9 @@ private def commands : List Command :=
       stdin := "{kind,value}. Kinds are retire, disable, revoke, cancel and disablePrincipal." }
   , { name := "history", operands := ["DB"], summary := "Read a page of receipts."
       stdin := "{after,limit}. Start after sequence 0 and use a limit of at most 1,000." }
+  , { name := "reservations", operands := ["DB"], summary :=
+      "Find allow decision IDs across verified history. A match cannot confirm execution or authorize a retry."
+      stdin := "{anchor,proofRefs}. Use a protected {count,checkpoint} and 1–64 distinct proof digests." }
   , { name := "audit", operands := ["DB"], optional := some "CHECKPOINT", summary :=
       "Verify the receipt chain and return its head. Supply CHECKPOINT to require the exact current head." }
   , { name := "audit-from", operands := ["DB"], summary := "Verify the full chain and a historical checkpoint."

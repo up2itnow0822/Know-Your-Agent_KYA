@@ -12,6 +12,7 @@ The root Makefile owns native builds. This directory owns Lean setup, package ve
 - Restore source only in an external directory created by `release_scratch`. Keep final publication staging in `.lake/release` on the destination filesystem.
 - Run `check-cli.sh` against the installed client and native binary. Include the lost-response drill in each native archive and run it via `check-release.sh`. Run `check-install.sh` on the assembled kit before retaining it. Preserve the empty-cache retry and the installed README demo in that check.
 - Include `check-rotation.sh` in every 2.3 or later native archive. Run the drill against both the archive and staged kit, with temporary identities and a fresh ledger.
+- In the reconciliation drill, verify the ordered reservation results against paginated history and separate business records. Preserve the no-retry disposition on missing responses.
 - Keep keys, ledgers and presentations in disposable private directories. Retain only the tested packages, Git bundle, commit ID and checksums.
 
 ## Work Guidance

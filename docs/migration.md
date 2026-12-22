@@ -27,6 +27,7 @@ The CLI and adapter operate on the same native ledger. Changing the client alone
 | Decide an ordered group | `batch DB` | `gate.authorizeBatch(items)` |
 | Verify the current head | `audit DB [CHECKPOINT]` | `gate.audit(expected)` with optional terminal hash |
 | Require continuity from a previous checkpoint | `audit-from DB` with saved JSON on stdin | `gate.auditFrom(anchor)` with the saved count and hash |
+| Look up a missing response | [`reservations DB`](reconciliation.md#look-up-reservations-at-a-verified-head) with a protected checkpoint and saved proof digests | Use the local operator CLI against the same ledger |
 
 Use a lowercase DNS origin without an explicit port and the exact canonical target URL, including query. Check the [operation test vector](profile.md#operation-test-vector) against your integration. Each batch item commits independently. Match every response ID to the original operation and require its own allow. An interrupted batch may have debited earlier items.
 

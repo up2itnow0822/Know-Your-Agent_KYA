@@ -21,6 +21,7 @@ Run the following block as one Bash script from the archive or checkout. It crea
 
 ```bash
 (
+set +x
 set -euo pipefail
 umask 077
 bin="$PWD/agent-id"
@@ -55,7 +56,7 @@ enroll_example issuer authority
 enroll_example planner agent
 enroll_example worker agent
 enroll_example reviewer approver
-jq '{kid:.}' worker.kid | "$bin" status "$db" | jq -e '.active == true'
+jq '{kid:.}' worker.kid | "$bin" status "$db" | jq -e '.active == true' >/dev/null
 
 jq '.rules[0] | {action,resource,method}' policy.json > scope.json
 jq -n --slurpfile holder planner.json --slurpfile scopes scope.json \
@@ -80,14 +81,14 @@ jq -s '{chain:.[0:2], nonce:.[2], operation:.[3]}' root.json leaf.json nonce.jso
   "$bin" present worker.key did:web:worker.example > proposed.json
 jq -s '{presentation:.[0], operation:.[1]}' proposed.json operation.json > review.json
 "$bin" review "$db" < review.json |
-  jq -e '.principal == "account-7" and .approver == "did:web:reviewer.example"'
+  jq -e '.principal == "account-7" and .approver == "did:web:reviewer.example"' >/dev/null
 "$bin" preview "$db" < review.json > preview.json
 jq -e '.actor.agent == "did:web:worker.example" and
   (.balances | map({holder,callsRemaining,callsShortfall,budget})) == [
     {holder:"did:web:planner.example",callsRemaining:3,callsShortfall:0,
       budget:{currency:"USD",remainingMinor:700,shortfallMinor:0}},
     {holder:"did:web:worker.example",callsRemaining:2,callsShortfall:0,
-      budget:{currency:"USD",remainingMinor:600,shortfallMinor:0}}]' preview.json
+      budget:{currency:"USD",remainingMinor:600,shortfallMinor:0}}]' preview.json >/dev/null
 
 # Selected fields for the authenticated staff response, never raw tokens or body bytes.
 jq -e --slurpfile invoice invoice.json --slurpfile body body.bin \
@@ -96,22 +97,54 @@ jq -e --slurpfile invoice invoice.json --slurpfile body body.bin \
    .target == ("https://invoices.example/" + ($invoice[0].invoice | tostring) +
      "?revision=" + ($invoice[0].revision | tostring))' operation.json >/dev/null
 jq --slurpfile invoice invoice.json --slurpfile op operation.json \
-  '{invoice:$invoice[0], action:$op[0].action, method:$op[0].method, target:$op[0].target,
+  '{step:"Proposed operation before approval", invoice:$invoice[0],
+    action:$op[0].action, method:$op[0].method, target:$op[0].target,
     charge:$op[0].charge, principal:.actor.principal, mission:.actor.mission,
     worker:.actor.agent, reviewer:.actor.approver,
-    observedAt, proofExpiresAt:.actor.proofExpiresAt, balances}' preview.json
+    observedAt, proofExpiresAt:.actor.proofExpiresAt, balances:[.balances[] | del(.grantRef)]}' preview.json
+
+submit() {
+  local submission=$1 input=$2 output=$3 expected_exit=$4 expected_reason=$5 exit_status=0
+  "$bin" authorize "$db" < "$input" > "$output" 2> "$output.stderr" || exit_status=$?
+  if [[ "$exit_status" != "$expected_exit" ]]; then
+    printf '%s exited %s, expected %s. See %s.stderr in the private directory.\n' \
+      "$submission" "$exit_status" "$expected_exit" "$output" >&2
+    return 1
+  fi
+  if ! jq -ec --arg submission "$submission" --argjson exitStatus "$exit_status" \
+    --arg reason "$expected_reason" '
+    select(.allowed == ($exitStatus == 0) and .reason == $reason and
+      .receipt.event.reason == $reason and
+      (.receipt.event.kind == (if $exitStatus == 0 then "allow" else "deny" end)) and
+      (.receipt.event.id | type == "string" and length > 0)) |
+    {$submission, $exitStatus, allowed, reason, decisionId:.receipt.event.id}' "$output" 2>/dev/null; then
+    printf '%s returned an unexpected decision or missing receipt. See %s in the private directory.\n' \
+      "$submission" "$output" >&2
+    return 1
+  fi
+}
+
+# Save the earlier head for the history lookup after this script exits.
+"$bin" audit "$db" > before-decisions.json
+submit 'Before approval' review.json refused.json 1 approval
+"$bin" preview "$db" < review.json > before-signing.json
+jq -e --slurpfile original preview.json \
+  '.proofRef == $original[0].proofRef and .balances == $original[0].balances' before-signing.json >/dev/null
+"$bin" audit "$db" > before-signing-head.json
 
 # Simulated approval with disposable keys only, after inspecting the display above.
 "$bin" approve reviewer.key did:web:reviewer.example < review.json > approved.json
+"$bin" preview "$db" < review.json > after-signing.json
+jq -e --slurpfile before before-signing.json \
+  '.proofRef == $before[0].proofRef and .balances == $before[0].balances' after-signing.json >/dev/null
+"$bin" audit "$db" > after-signing-head.json
+cmp before-signing-head.json after-signing-head.json
+printf '%s\n' 'Approval signed. Grant balances and the audit head are unchanged.'
 jq -s '{presentation:.[0], operation:.[1]}' approved.json operation.json > request.json
-"$bin" authorize "$db" < request.json > result.json
-jq -e '.allowed == true and .reason == "allow"' result.json
+submit 'With signed approval' request.json result.json 0 allow
 
 # The same request cannot consume another call.
-status=0
-"$bin" authorize "$db" < request.json > repeated.json || status=$?
-[[ "$status" == 1 ]]
-jq -e '.allowed == false and .reason == "challenge"' repeated.json
+submit 'Repeat signed request' request.json repeated.json 1 challenge
 
 # A fresh proof exposes shortfalls without reserving another call or recording a decision.
 "$bin" challenge "$db" < operation.json > next-nonce.json
@@ -123,16 +156,19 @@ jq -e '(.balances | map({callsRemaining,callsShortfall,budget})) == [
   {callsRemaining:2,callsShortfall:0,
     budget:{currency:"USD",remainingMinor:300,shortfallMinor:100}},
   {callsRemaining:1,callsShortfall:0,
-    budget:{currency:"USD",remainingMinor:200,shortfallMinor:200}}]' shortfall.json
+    budget:{currency:"USD",remainingMinor:200,shortfallMinor:200}}]' shortfall.json >/dev/null
+jq '{step:"Remaining authority after the allowed reservation",
+  balances:[.balances[] | del(.grantRef)]}' shortfall.json
 
-jq '{kind:"revoke", value:.actor.grantRefs[0]}' result.json | "$bin" withdraw "$db"
-printf '%s\n' '{"after":0,"limit":100}' | "$bin" history "$db" | jq '[.[].event.kind]'
-checkpoint=$("$bin" audit "$db" | jq -er '.checkpoint')
-"$bin" audit "$db" "$checkpoint"
+jq '{kind:"revoke", value:.actor.grantRefs[0]}' result.json | "$bin" withdraw "$db" >/dev/null
+"$bin" audit-from "$db" < before-decisions.json > walkthrough-head.json
+jq -ec 'select(.count == 9) | {step:"Verified walkthrough head",count,checkpoint}' walkthrough-head.json
 )
 ```
 
-The checks cover enrollment, verified context, initial balances, the allowed reservation, refusal of a repeated proof and subsequent budget shortfalls. The selected-field JSON is the receiver's display before signing. The history starts with initialization and four enrollments, followed by an allow, a denial and a withdrawal. Neither preview adds a decision. The final command checks the current audit head. In a real deployment, retain the checkpoint independently.
+The proposal shows a USD 4.00 charge from the receiver's trusted operation. Preview shows the grant balances available for the proposed work. Submitting before approval records an `approval` refusal and leaves the challenge and balances available. Signing records no decision and changes no balance. The successful authorization reserves USD 4.00 from each grant. Replaying its proof returns `challenge` and leaves those balances as they were after the allow. The example performs no invoice operation.
+
+The history contains nine events. Initialization and four enrollments are followed by the approval refusal, the allow, the replay refusal and revocation. `refused.json`, `result.json` and `repeated.json` preserve the responses for the history lookup below. In a real deployment, retain the checkpoint independently.
 
 ## Process contract
 
@@ -158,10 +194,11 @@ Invoke the executable directly with a trusted argument list. Fix the executable,
 | `review DB` | `{presentation,operation}` | Verified action context including agent, principal, mission, grant references and required approver if configured |
 | `preview DB` | `{presentation,operation}` with no attached approval | `{observedAt,proofRef,actor,balances}` with the invocation digest, verified context and remaining allowance for every grant in root-to-leaf order |
 | `approve KEY DID` | `{presentation,operation}` | Presentation with a signed `approval` |
-| `authorize DB` | `{presentation,operation}` | Decision. An allow includes `actor` and `receipt` |
+| `authorize DB` | `{presentation,operation}` | Decision with `allowed` and `reason`. Committed decisions have a `receipt` with a unique `event.id`. An allow also includes `actor`. An unavailable ledger can return a refusal without a receipt. |
 | `batch DB` | Array of 1–64 objects `{id,presentation,operation}` | Ordered array of `{id,decision}`. Read each decision separately |
 | `withdraw DB` | `{kind,value}` | Records a permanent stop in this ledger |
 | `history DB` | `{"after":0,"limit":100}` | Array of receipts after the given sequence number, capped at 1,000 per page |
+| `reservations DB` | `{anchor,proofRefs}` using a protected checkpoint and 1–64 distinct proof digests | [Verified head and matching allow IDs](reconciliation.md#look-up-reservations-at-a-verified-head) in request order. No permission to act. |
 | `audit DB [CHECKPOINT]` | None | Verifies the chain, optionally requires the exact current head, and returns `{count,checkpoint}` |
 | `audit-from DB` | Previous audit result `{count,checkpoint}` | Verifies the full chain and the earlier head at that count, then returns the current `{count,checkpoint}` |
 
@@ -175,19 +212,41 @@ Use `batch` to avoid launching a separate executable for every operation. Supply
 
 Record the full output of `audit` in an independently protected system. To check for continuity after later decisions, supply that earlier JSON object on standard input to `audit-from`. The command starts at genesis and checks the earlier checkpoint at its exact sequence number. It returns the verified current count and checkpoint. A mismatch fails with status 2. Investigate any discrepancy before replacing the archived checkpoint.
 
-The following optional exercise runs from the private directory printed above. Set `bin` to the absolute path of the executable first. The exercise saves a checkpoint and submits two already-used presentations after revocation. Both must be denied. The audit should grow by exactly two entries.
+Run this block from the private directory printed by the first script, after it has exited. Set `bin` to the absolute path of the executable. First verify continuity from the saved `before-decisions.json`. The example reads through that verified head with no other writers. Match each saved `receipt.event.id` to its event in `history`. The decision ID identifies one recorded outcome. `preview.json`'s `proofRef` is the digest of the invocation proof and matches the allow's first reference. Denial receipts have no proof reference. If a response is lost, follow the [reconciliation procedure](reconciliation.md).
+
+Then submit two copies of the already-used request after revocation. Both must be denied. The verified audit should grow from nine events to eleven.
 
 ```sh
 (
+set +x
 set -eu
 umask 077
 db="$PWD/gate.sqlite"
-"$bin" audit "$db" > prior-head.json
+"$bin" audit-from "$db" < before-decisions.json > prior-head.json
+cmp walkthrough-head.json prior-head.json
+after=$(jq -er '.count' before-decisions.json)
+head=$(jq -er '.count' prior-head.json)
+jq -n --argjson after "$after" --argjson head "$head" '{$after,limit:($head-$after)}' |
+  "$bin" history "$db" > walkthrough-history.json
+jq -ec --argjson after "$after" --slurpfile head prior-head.json \
+  --slurpfile refused refused.json --slurpfile allowed result.json \
+  --slurpfile replayed repeated.json --slurpfile preview preview.json '
+  select(map(.event.seq) == [range($after + 1; $head[0].count + 1)] and
+    .[-1].hash == $head[0].checkpoint) |
+  ([$refused[0], $allowed[0], $replayed[0]] | map(.receipt)) as $saved |
+  map(select(.event.id as $id | any($saved[]; .event.id == $id))) |
+  select(. == $saved and
+    any(.[]; .event.kind == "allow" and .event.refs[0] == $preview[0].proofRef)) |
+  {step:"Decisions found in verified history", decisions:map(.event | {decisionId:.id,seq,kind,reason})}
+' walkthrough-history.json
+
 jq '[{id:"first",presentation,operation},{id:"second",presentation,operation}]' request.json > batch.json
 "$bin" batch "$db" < batch.json > decisions.json
-jq -e 'map(.id) == ["first","second"] and all(.[]; .decision.allowed == false)' decisions.json
+jq -ec 'select(map(.id) == ["first","second"] and all(.[]; .decision.allowed == false)) |
+  {step:"Batch after revocation", decisions:map({id,allowed:.decision.allowed,reason:.decision.reason})}' decisions.json
 "$bin" audit-from "$db" < prior-head.json > current-head.json
-jq -e --slurpfile prior prior-head.json '.count == ($prior[0].count + 2)' current-head.json
+jq -ec --slurpfile prior prior-head.json 'select(.count == ($prior[0].count + 2)) |
+  {step:"Verified head after the batch",previousCount:$prior[0].count,count,checkpoint}' current-head.json
 )
 ```
 

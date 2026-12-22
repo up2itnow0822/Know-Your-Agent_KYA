@@ -1,6 +1,6 @@
 # Know Your Agent release verification
 
-KYA 2.3.0 is for local evaluation. Its [acceptance contract](SPEC.md) adds private inspection of signed grant paths, withdrawal reporting and a worker rotation rehearsal to the first 18 requirements. Check the [Anvil acceptance log](uat/UAT-LOG.md) for the tested revision. Release clearance remains open pending an independent security assessment.
+KYA 2.4.0 is for local evaluation. Its [acceptance contract](SPEC.md) adds verified reservation lookup, a business reconciliation exercise and labeled decisions to the first 21 requirements. Check the [Anvil acceptance log](uat/UAT-LOG.md) for the tested revision. Release clearance remains open pending an independent security assessment.
 
 ## Source continuity
 
@@ -18,17 +18,20 @@ Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with
 
 | Check | What the result demonstrates |
 | --- | --- |
-| UAT-01 | Nine checked Lean theorems, known answers, fifteen native scenarios and the reservation demo. Verify granted limits, usage, repeated observations, expiry and the scope of each recorded withdrawal |
+| UAT-01 | Nine checked Lean theorems, known answers, sixteen native scenarios and the reservation demo. Check shared limits, withdrawals and lookup through the terminal receipt, including a failed terminal check after an early match |
 | UAT-02 | Client tests including invocation matching, remaining amounts, absent funding, receipt ordering and mixed decisions. Then exercise an HTTP request, reuse and cancellation |
 | UAT-03 | Independent signing by both clients and one Lean authorization decision point |
 | UAT-04 | A fresh npm consumer can import the client, run the review example, inspect both CLIs and get setup and decision guidance |
-| UAT-05 | A verified native archive, a reviewer display and shortfall on a fresh proposal, a restored ledger with 33 events and the lost batch response exercise |
+| UAT-05 | A verified native archive, an approval refusal, reservation and refused replay matched to receipts, a shared shortfall, a restored ledger with 33 events and a handover |
 | UAT-06 | 64 distinct operations allowed in order, exhaustion on the next request and a verified 68-event audit |
 | UAT-07 | A complete Git bundle cloned with the same SHA-256 revision and a clean tree after rebuilding |
 | UAT-08 | A native build and release check run entirely from the extracted Linux archive |
 | UAT-09 | An empty-cache failure, clean retry from the same kit, duplicate refusal, installed README examples, reconciliation, rotation and offline client reinstall |
 | UAT-10 | The concurrent candidate clone stays outside the checkout and both Vitest discovery modes see exactly the three tracked test suites |
 | UAT-11 | The standalone packaged rotation rehearsal verifies old and replacement key IDs, surviving shared limits, cancellation, the audit head and both queued decisions |
+| UAT-12 | The packaged reservation lookup agrees with verified history. The incident procedure preserves the exact anchor, distinguishes a failed report from a successful retry and checks a separate booking record |
+
+For UAT-12 run `bash scripts/check-reconciliation.sh .lake/release/agent-id` after `make release`. The script runs the published incident procedure with a disposable ledger and simulated business records. No external booking is created.
 
 For UAT-11 run `bash scripts/check-rotation.sh` after `make release`. The kit and archive tests also run the drill. Its identities are local and disposable. Real operators must handle the original grants and inspection reports privately.
 

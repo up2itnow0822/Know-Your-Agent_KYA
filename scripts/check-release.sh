@@ -27,10 +27,11 @@ test -s second.sh
 bash first.sh | sed '/^Private exercise directory/d'
 (
   cd "$TMPDIR"/tmp.*
+  jq -e '.count == 9' walkthrough-head.json >/dev/null
   bash "$root/second.sh"
-  jq -e '.count == 10' current-head.json
+  jq -e '.count == 11' current-head.json >/dev/null
 )
-echo 'PASS packaged CLI, four-role reservation, historical checkpoint and two ordered denials'
+echo 'PASS packaged CLI, labeled decisions, verified receipt lookup and two ordered batch denials'
 bash scripts/exercise.sh "$bin"
 bash scripts/check-reconciliation.sh "$bin"
 bash scripts/check-rotation.sh "$bin"

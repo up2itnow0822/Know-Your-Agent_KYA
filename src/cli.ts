@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-const version = '2.3.0';
+const version = '2.4.0';
 const help = `Usage: webmcp-id doctor | demo
 
   doctor   Check the native gate and report its profile.

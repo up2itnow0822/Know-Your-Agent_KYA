@@ -34,6 +34,11 @@ private structure InspectRequest where
   chain : List String
   deriving FromJson, ToJson
 
+private structure ReservationQuery where
+  anchor : Checkpoint
+  proofRefs : Array String
+  deriving FromJson, ToJson
+
 private def ledger (command path : String) : IO Json := do
   let data ← input
   match command with
@@ -46,6 +51,9 @@ private def ledger (command path : String) : IO Json := do
     return toJson (← inspectGrants path req.chain)
   | "challenge" => return toJson (← challenge path (← asIO (strict data)))
   | "audit-from" => return ← audit path none (some (← asIO (strict data)))
+  | "reservations" =>
+    let query : ReservationQuery ← asIO (strict data)
+    return toJson (← reservations path query.anchor query.proofRefs)
   | "batch" =>
     let .ok items := data.getArr? | throw (IO.userError "expected array")
     unless 0 < items.size && items.size ≤ 64 do throw (IO.userError "invalid batch size")

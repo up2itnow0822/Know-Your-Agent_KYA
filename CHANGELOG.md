@@ -1,5 +1,11 @@
 # Changes
 
+## 2.4.0 · 2026-12-22 · local evaluation
+
+- Added `agent-id reservations DB` and Lean's `reservations` to match saved proof digests against verified history in one local call. The [recovery drill](docs/reconciliation.md) compares those matches with paginated history and a separate business record.
+- The [native example](docs/native.md#complete-local-example) now labels an approval refusal, an allowed reservation and a refused replay. It connects all three decisions to their receipts.
+- The wire format, stored ledger and Node signing interface are unchanged. Independent release assessment remains open.
+
 ## 2.3.0 · 2026-12-22 · local evaluation
 
 - Added `agent-id inspect DB` and Lean's `inspectGrants` for local ledger administrators to check one signed path. A verified, unexpired path can report both remaining counters and applicable stops, even after retirement.
