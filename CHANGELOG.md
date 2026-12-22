@@ -1,5 +1,11 @@
 # Changes
 
+## 2.5.0 · 2026-12-22 · local evaluation
+
+- Added `agent-id references` for a ready batch, including approved requests. The command extracts proof references without a ledger. Lean proves that successful extraction preserves the input ID sequence.
+- The [pre-submission guide](docs/reconciliation.md#save-the-map-before-submitting-a-batch) saves a private mapping between proof references and the application's business keys. The exercise uses it to recover a lost response.
+- The signed messages, ledger format and existing batch behavior are unchanged. Independent release assessment remains open.
+
 ## 2.4.0 · 2026-12-22 · local evaluation
 
 - Added `agent-id reservations DB` and Lean's `reservations` to match saved proof digests against verified history in one local call. The [recovery drill](docs/reconciliation.md) compares those matches with paginated history and a separate business record.

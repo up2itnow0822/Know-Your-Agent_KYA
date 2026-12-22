@@ -28,6 +28,9 @@ bash first.sh | sed '/^Private exercise directory/d'
 (
   cd "$TMPDIR"/tmp.*
   jq -e '.count == 9' walkthrough-head.json >/dev/null
+  jq -e --slurpfile approved result.json \
+    '. == [{id:"invoice-line",proofRef:$approved[0].receipt.event.refs[0]}]' references.json >/dev/null
+  echo 'PASS approved submission matched the original proposal and the committed allow reference'
   bash "$root/second.sh"
   jq -e '.count == 11' current-head.json >/dev/null
 )

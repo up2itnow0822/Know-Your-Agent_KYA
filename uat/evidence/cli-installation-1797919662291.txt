@@ -1,0 +1,45 @@
+COMMAND: bash scripts/check-install.sh
+EXIT_CODE: 0
+DURATION_MS: 36536
+HEAD_SHA: 2ec7f43f7aa4bc5e70e32571662e8fa9cc7049a4bc820b7af5e7cdcaf8ea27b5
+--- STDOUT ---
+PASS interrupted client installation left the destination free for a retry
+
+added 4 packages in 3s
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"JPidCECYv-Tgg5IGgy7Ize5urYApG4o2I7r74gOvt5Y","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS both approved references matched their preapproval proposals
+PASS preparation rejected missing, mismatched and repeated IDs without publishing or changing the ledger
+PASS published preparation joined shuffled business keys to the exact ready batch
+PASS verified the earlier checkpoint and paged through the verified head
+PASS reservation lookup matched verified history and preserved the audit, allowance and live challenge
+PASS the saved submission map recovered the right bookings after the batch response was lost
+PASS published incident guide mapped each decision to its booking without displaying proof references
+PASS failed lookup identified its private directory and a fresh report preserved its own checkpoint
+PASS matched the allow receipt to the committed booking-101 record
+PASS found the booking-102 reservation with downstream outcome unknown
+PASS found no matching allow for booking-103 in the verified history
+PASS left both affected bookings paused without resubmitting or executing them
+PASS incomplete or invalid inspection inputs returned no data
+PASS two workers reserved USD 6.00 from one USD 7.00 parent with USD 1.00 left
+PASS retirement stopped the old approved request and the replacement shares the unchanged parent
+PASS the key stayed active, but mission cancellation stopped the approved replacement request
+PASS grant inspections preserved the audit head
+2.5.0
+2.5.0
+PASS repeat install preserved the existing kit
+2.5.0
+2.5.0
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"djZJTsjnWdoXmXqPq3ueJU5835q8CowxezfY8XH8u0c","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS README commands used the selected installation after moving it into place
+
+added 4 packages in 2s
+PASS installed the matching kit, ran both demos and recovery, and reinstalled the client offline
+
+--- STDERR ---
+

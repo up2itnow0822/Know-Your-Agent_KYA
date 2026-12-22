@@ -1,6 +1,6 @@
 {
   "name": "webmcp-id",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Know Your Agent (KYA) signing client and native Lean gate adapter for Node.js 24.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

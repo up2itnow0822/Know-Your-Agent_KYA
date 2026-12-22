@@ -3,7 +3,7 @@ import Lean
 open Lean
 namespace AgentId.Cli
 
-def version : String := "2.4.0"
+def version : String := "2.5.0"
 
 structure Command where
   name : String
@@ -60,6 +60,9 @@ private def commands : List Command :=
   , { name := "authorize", operands := ["DB"], summary :=
       "Reserve one operation. Require exit 0 and allowed=true before execution. A denial exits 1."
       stdin := "{presentation,operation}. Build the operation independently from trusted request data." }
+  , { name := "references", summary :=
+      "Save ordered {id,proofRef} pairs before submission. No ledger access, signature check or permission."
+      stdin := "A ready batch of 1–64 items with unique IDs and distinct invocation proofs. See docs/reconciliation.md." }
   , { name := "batch", operands := ["DB"], summary :=
       "Return independent ordered decisions. Check allowed=true for each item after exit 0."
       stdin := "An array of 1–64 {id,presentation,operation} objects with unique IDs." }

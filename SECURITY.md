@@ -55,6 +55,8 @@ These stops persist permanently in the ledger. Stop renewal at the issuer and in
 
 ## Audit and recovery
 
+Keep ready batches and their business-key mappings private. Treat proof references as sensitive identifiers. The [pre-submission procedure](docs/reconciliation.md#save-the-map-before-submitting-a-batch) uses local files to illustrate how a service can retain the association before handing a request to the gate. Protect the parent directory and its backups. Restrict retention of raw presentations, approvals and operation bodies. A successful `references` call establishes no authority and performs no signature verification.
+
 Page through `history` with `{"after":0,"limit":1000}` and advance `after` to the last event sequence. Keep identifiers opaque and protect the mapping to principals. Allow receipts contain the proof digest and grant references. Hashes can remain linkable. Store only the minimum data needed for reconciliation and apply an explicit retention policy.
 
 For a lost response, restrict `reservations` to trusted local operators. A lookup checks the entire history in the same type of SQLite transaction as an audit and may delay new decisions on a large ledger. Pause the affected work and protect the checkpoint independently. Treat a matching decision as evidence of reserved capacity only. A restored ledger may omit later work. Consult the [downstream record](docs/reconciliation.md#check-the-business-result) before resolving the incident.
@@ -69,6 +71,6 @@ Use SQLite-consistent backups or stop all writers before copying the ledger. Kee
 
 ## Assurance and reporting
 
-The [Lean proofs](docs/profile.md#scope-of-the-lean-proofs) cover specific properties of the pure delegation and debit functions. They leave parsing, cryptography, native bindings, storage, clock, transport, host, optional SDK and downstream execution outside their scope. See the [native guide](docs/native.md) for the operational contract.
+The [Lean proofs](docs/profile.md#scope-of-the-lean-proofs) cover specific properties of the pure delegation and accounting functions and the order of extracted item IDs. They leave parsing, cryptography, native bindings, storage, clock, transport, host, optional SDK and downstream execution outside their scope. See the [native guide](docs/native.md) for the operational contract.
 
 Report concerns privately to the project maintainer through an approved channel. Include the release version, platform, affected command, observed result and a minimal example with disposable data. Exclude production tokens, private keys, customer identifiers, live databases and raw request bodies.

@@ -1,9 +1,9 @@
 <!-- ue:goal v1 -->
 # Goal: Know Your Agent
 
-**Status:** active
+**Status:** blocked
 **Phase:** build
-**Current version:** v2.4.0
+**Current version:** v2.5.0
 **Empty review rounds:** 0
 **Next review:** none
 **Schedule reviews:** no
@@ -25,6 +25,8 @@ The [worker retirement review](docs/research/identity-lifecycle.md#which-work-st
 
 The [recovery workflow review](docs/research/identity-lifecycle.md#from-a-lost-decision-to-a-business-record) compared decision IDs in OPA, event lookup in CloudTrail, and the separate request and idempotency keys in Stripe. The receiving tool needs a way to match a saved proof to a prior allow even when the response never arrived. Only the business application can confirm that the effect committed.
 
+The [pre-submission review](docs/research/identity-lifecycle.md#before-the-response-can-go-missing) compared Microsoft Graph batch IDs, Amazon SQS request entries and Google AIP-155. A stable business key and one submitted proof answer different questions. Save their association before sending.
+
 ## Assumptions
 
 Linux x86-64 is the native target. The optional Node client shares the same Lean decision point. Each tenant and origin has one authoritative ledger. Operators provide identity proofing, authenticated transport, consent, key custody and downstream execution.
@@ -32,6 +34,14 @@ Linux x86-64 is the native target. The optional Node client shares the same Lean
 The exercises use disposable local identities, a private ledger and the packaged binaries. They measure the evaluation workflow. There is no production usage sample.
 
 ## Versions
+
+### v2.5.0 · save a recovery map before submission (local evaluation)
+
+- [x] UAT-01 on `2ec7f43f7aa4` verified ten Lean theorems including exact ID order on successful extraction. Two approved references matched the committed receipts. Adding approval preserved the invocation reference.
+- [x] UAT-06 matched all 64 references to their own receipts. Invalid inputs produced no partial list. UAT-01 also exercised independent batch decisions for a repeated proof.
+- [x] UAT-12 rejected missing, wrong and duplicate IDs. The guide joined a shuffled map by ID and discarded the response to two reviewer-approved requests. The saved file identified one reservation and one request without a matching allow through the verified head.
+- [x] UAT-05 compared preview, signed request and allow receipt. UAT-08 rebuilt the native archive and UAT-09 repeated the operator procedures on the installed kit.
+- [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 ### v2.4.0 · match missing responses to verified reservations (local evaluation)
 
@@ -98,6 +108,8 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 
 - 2026-12-22 — A 2.3.0 operator needed three ledger commands and 11 jq invocations to correlate two missing responses through a protected checkpoint. The other trial printed `true` for an allowed reservation and again for a refused replay. Select a single verified lookup and a walkthrough that identifies each decision. Keep execution and business recovery external.
 
+- 2026-12-22 — A first-time operator ran both packaged recovery exercises on 2.4.0. Preparing two approved batch items exposed a separate problem. The integrator needed custom extraction and digest conversion before the published recipe could start. Preview correctly rejected the approved items. After reconstructing both references by hand, the integrator recovered the two allows from the lost response. Select a local reference extractor and an executable pre-submission procedure for 2.5.0.
+
 ## Work log
 
 - 2026-12-15 — Imported the Lean gate and compatible client. Verified seven acceptance journeys, including a fresh install and recovery of the complete source history.
@@ -120,3 +132,6 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 - 2026-12-22 — A separate model reviewed the design and implementation. The lookup checks the full history through the terminal receipt. The exercise saves the checkpoint used for each report, identifies failed attempts privately and matches results with business records without retrying work. A separate operator exercise with the local 2.4.0 archive returned matches at sequences 1005 and 4 in requested order across a protected checkpoint at 504. Independent history pages confirmed both IDs and the same audit head.
 - 2026-12-22 — All 12 local journeys passed for `3b8336142b15` across 24 requirements. A second model confirmed that the root contributor guide overstated what the hosted Daybreak failure established. Preserved the results for that revision.
 - 2026-12-22 — Repeated all 12 journeys on `db156b29cec0` after correcting the contributor guide. The 24 requirements have fresh evidence, including nine Lean theorems, 16 native scenarios, 66 client tests and both installed recovery exercises. A first-time operator verified the packaged handover and reconciliation guides. An integrator with a ready approved batch had to write custom code to convert proof digests before submission. Independent release assessment remains outstanding.
+- 2026-12-22 — Confirmed the merged [KYA 2.4.0 main build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/50984759937) at `6b053dff0bfd`. The downloaded kit matched GitHub’s digest. Restored the source, compared the npm archive to the local candidate and ran the installed demos and recovery.
+- 2026-12-22 — A second model reviewed the extraction contract and implementation. It identified the need for a map with the right length and a wrong ID, plus direct use of the saved file in recovery. Added both checks and ran the procedure on two approved requests with a shuffled business-key list. A separate 64-item run matched every reference to its corresponding allow receipt. The integrator repeated the 2.4.0 task using the staged 2.5.0 archive and the published preparation block. The service still supplied its business keys, but the integrator needed no manual digest conversion. The recovered booking statuses agreed with verified history.
+- 2026-12-22 — Anvil passed all 12 local journeys covering 27 requirements on `2ec7f43f7aa4`. Lean checked ten theorems. All 17 native scenarios, 66 client tests and the packaged recovery and rotation exercises passed. No production rollout or empty operating review took place. Resume release review when an independent assessment of Lean, C and TypeScript is available for the proposed release commit.
