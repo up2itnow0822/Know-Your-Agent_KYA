@@ -1,0 +1,33 @@
+COMMAND: bash scripts/check-install.sh
+EXIT_CODE: 0
+DURATION_MS: 30509
+HEAD_SHA: b7df960d5d22392d4247ffdbd23b7164bfe1febb0c6d40770f9f1483ae0378c2
+--- STDOUT ---
+PASS interrupted client installation left the destination free for a retry
+
+added 4 packages in 6s
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"6lqi79bxBcsbx96rBsP7zglhyMuKHRG0i6Q4Qzua2vc","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS verified the earlier checkpoint and paged through the verified head
+PASS matched the allow receipt to the committed booking-101 record
+PASS found the booking-102 reservation with downstream outcome unknown
+PASS found no matching allow for booking-103 in the verified history
+PASS left both affected bookings paused without resubmitting or executing them
+2.2.0
+2.2.0
+PASS repeat install preserved the existing kit
+2.2.0
+2.2.0
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"05c7x6P6k6etU1BsrvKCJHVzjYX0fohFDJlr2Vjxo-Y","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS README commands used the selected installation after moving it into place
+
+added 4 packages in 3s
+PASS installed the matching kit, ran both demos and recovery, and reinstalled the client offline
+
+--- STDERR ---
+
