@@ -1,0 +1,14 @@
+COMMAND: bash -ec WEBMCP_AGENT_ID="$PWD/.lake/release/agent-id" npm run test:package
+EXIT_CODE: 0
+DURATION_MS: 45897
+HEAD_SHA: 167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a
+--- STDOUT ---
+
+> webmcp-id@2.3.0 test:package
+> node scripts/package-check.mjs
+
+PASS CLI help, versions, denial explanations, doctor diagnostics and profile compatibility
+{"archive":"webmcp-id-2.3.0.tgz","guide":"node","imports":["require","esm","typescript","legacy"],"doctor":{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"},"demo":{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}}
+
+--- STDERR ---
+

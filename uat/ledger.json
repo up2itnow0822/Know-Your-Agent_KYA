@@ -1132,6 +1132,220 @@
         "REQ-015"
       ],
       "summary": "Both discovery modes matched all three tracked suites. The combined sibling allowance and response confirmation test took 20177 ms during concurrent builds, exceeding its 20000 ms limit. The other 64 tests passed."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-1797915610494.txt",
+      "evidence_sha256": "aff91140ae507afe4aa18f36d667ee7c80850a366163cac6b92c6b2c51820249",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-01",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797916073.5070384,
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011",
+        "REQ-016",
+        "REQ-017",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "summary": "Lean checked nine theorems, known answers, 15 scenarios and the demo. A replacement's fresh allow consumed the final shared dollar and persisted one verified receipt."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-web-1797915781128.txt",
+      "evidence_sha256": "5c5524eb2c55dfbeda1836f472e305e933fb2a6e1ebb6b0e8d64e82c613c994a",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-02",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797916073.75683,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-009",
+        "REQ-010",
+        "REQ-012",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018"
+      ],
+      "summary": "66 tests passed across three suites, including per-link allowances, mixed signer decisions and proof correlation. The HTTP demo returned 200, 403 and 403."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-interop-1797915796208.txt",
+      "evidence_sha256": "8a4f9733eb9d62dd0e03dd223cca4d8006941901ad056b4b5cc4e6ab9384cc9b",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-03",
+      "journey": "interop",
+      "outcome": "PASS",
+      "recorded_at": 1797916074.0564084,
+      "req_ids": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-009"
+      ],
+      "summary": "Lean and Node each prepared a delegated operation with binary bytes and separate approval. The other implementation verified it."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-package-1797915843071.txt",
+      "evidence_sha256": "37b1ad5124fd3fedeb85f115c15773be1b798d1abd87e2b89a58750bff64572a",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-04",
+      "journey": "package",
+      "outcome": "PASS",
+      "recorded_at": 1797916074.3215573,
+      "req_ids": [
+        "REQ-007",
+        "REQ-013",
+        "REQ-018"
+      ],
+      "summary": "Installed the packed client, compiled a typed consumer and ran the guide and CLI. Checked review context, metadata, setup errors, 12 denials and profile agreement."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-recovery-1797915667389.txt",
+      "evidence_sha256": "3adfaebee6d01a3bbcfbca6d5b7cc928fdabb84a78fdad8fbc4797b95efa8f0e",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-05",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797916074.5732331,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011",
+        "REQ-014",
+        "REQ-016",
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "summary": "Verified both walkthroughs, restored 33 events, reconciled lost responses and rotated a worker with one dollar remaining on the shared grant."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-maximum-batch-1797915679119.txt",
+      "evidence_sha256": "b5ecf0a266225d2b41efa76e8a8454e4f7d0fc1ad60fb0b855e9d5dea619cc0b",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-06",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797916074.8188407,
+      "req_ids": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "The packaged binary allowed 64 distinct operations, refused the next as exhausted and verified 68 audit events."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-candidate-1797916033386.txt",
+      "evidence_sha256": "61c82affbafb052816b48c7f77fb3f7e4c66043731407944acd361569d2a71d9",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-07",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797916075.052705,
+      "req_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "summary": "Rebuilt from the verified source bundle and checked both archives, review examples, recovery, rotation, failed install retry and offline reinstall."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-rebuild-1797915999123.txt",
+      "evidence_sha256": "aaed2fc7f7c70198e6b0a3a3e9f19f7fa56d2fb89eaaee2b61a43bf242eabc60",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-08",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797916075.4310832,
+      "req_ids": [
+        "REQ-008",
+        "REQ-011",
+        "REQ-014",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "summary": "Rebuilt the native archive and verified the installed command, both examples, recovery and worker rotation from the extraction."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-installation-1797916069076.txt",
+      "evidence_sha256": "d9a28157a794cd53d750909fbb7033b248fdefbb0c7b0ca0094f162ff9123bd5",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-09",
+      "journey": "package",
+      "outcome": "PASS",
+      "recorded_at": 1797916075.6751127,
+      "req_ids": [
+        "REQ-007",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-021"
+      ],
+      "summary": "Retried a failed install, rehearsed reconciliation and rotation, ran the installed README commands, preserved the existing kit and reinstalled the client offline."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-discovery-1797915593325.txt",
+      "evidence_sha256": "9f920bae996604aca159cc556eca32189079ed3245c557dff8c5f5e4eb0cb12b",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-10",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797916075.9123845,
+      "req_ids": [
+        "REQ-015"
+      ],
+      "summary": "During a concurrent candidate build both discovery modes found exactly three tracked suites, with 66 client tests passing once."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-rotation-1797916010205.txt",
+      "evidence_sha256": "80a3dc304bee3db6f4410945bd144f6938b8bd91d490cb08b85b1c00b61f60fc",
+      "head_sha": "167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a",
+      "id": "UAT-11",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797916076.1796446,
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-005",
+        "REQ-006",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "summary": "Two workers spent six of seven dollars. Inspection preserved the audit head and shared allowance across key rotation. Old and cancelled approvals were denied."
     }
   ],
   "created_at": 1797303310.7103016,

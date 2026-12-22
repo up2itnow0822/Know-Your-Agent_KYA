@@ -33,10 +33,10 @@ The exercises use disposable local identities, a private ledger and the packaged
 
 ### v2.3.0 · inspect a handover without acting as the worker (local evaluation)
 
-- [ ] Check a single, fully verified path using local administrator access. Require no operation or worker proof. Validate every link and the final enrolled key, including expiration, in UAT-01.
-- [ ] Attribute withdrawals to their first affected grant, preserve prior usage and history, and prove the relationship between unspent amounts and recorded usage in UAT-01.
-- [ ] Rehearse a worker handover, reconcile after retirement and keep the surviving parent limit. Verify one persisted replacement allow and the two queued denials in UAT-01, UAT-05, UAT-09 and UAT-11.
-- [ ] Rebuild the native archive, run both packaged clients and verify cross-version installation with a retained 2.1 kit.
+- [x] Verify the supplied grant path without a worker proof. UAT-01 on `167b9e577db2` checked every link, the final enrollment and expiry.
+- [x] Attribute withdrawals to their first affected grant and preserve prior usage and history. UAT-01 checked nine Lean theorems including the accounting identity for valid usage. UAT-11 verified that inspection preserved the audit head.
+- [x] Retire before reconciling, preserve the surviving parent and replace the worker. UAT-01 persisted a single allow for the remaining dollar. UAT-05, UAT-09 and UAT-11 checked both queued denials.
+- [x] Verify the native rebuild and both clients in UAT-04 through UAT-09. The installer also passed a separate exercise against the retained 2.1 kit at `ec92a2db50cc`.
 - [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 ### v2.2.0 · review an exact operation before approving it (local evaluation)
@@ -103,3 +103,4 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 - 2026-12-22 — A different-model review identified a race between reading the old counters and retiring the previous key. The rotation drill now retires the key, inspects the stopped path and derives replacement limits from the remaining consent. The first local run verified the unchanged parent and audit head and denied both queued approvals. Separate operator trials checked 16 inspections across four audit checkpoints, then confirmed that a replacement could reserve the last shared dollar. That successful handover is now a native regression test.
 - 2026-12-22 — Both discovery modes found the three tracked suites on `03285d54fa9d`, but one preview test exceeded its limit by 177 ms. A separate model caught a loss of same-request coverage in the first proposed split. Kept both refusals beside successful reuse and checked the two proof substitutions in a fresh fixture. All four focused preview tests passed with the original deadlines.
 - 2026-12-22 — All 66 tests and both discovery modes passed on `d07b7ff9db5d`. The fix was recorded in Anvil after the rerun. Anvil required later evidence, so the original transcripts were set aside before repeating the checks from a clean commit containing the fix record.
+- 2026-12-22 — Rebuilt the candidate and repeated all 11 Anvil journeys on `167b9e577db2`. All 21 requirements have evidence. During the new build both discovery modes matched the same three tracked suites and all 66 tests passed. Independent assessment remains outstanding.

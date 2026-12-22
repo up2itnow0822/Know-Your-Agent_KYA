@@ -1,0 +1,38 @@
+COMMAND: bash scripts/check-install.sh
+EXIT_CODE: 0
+DURATION_MS: 31001
+HEAD_SHA: 167b9e577db26ab90bf8b27ded30b5277ea4706b8647123a6974836739fa2c3a
+--- STDOUT ---
+PASS interrupted client installation left the destination free for a retry
+
+added 4 packages in 3s
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"sYp9uxKeB-5YxoHLdQQBuvIUJbbogce7Kf729WEbuTA","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS verified the earlier checkpoint and paged through the verified head
+PASS matched the allow receipt to the committed booking-101 record
+PASS found the booking-102 reservation with downstream outcome unknown
+PASS found no matching allow for booking-103 in the verified history
+PASS left both affected bookings paused without resubmitting or executing them
+PASS incomplete or invalid inspection inputs returned no data
+PASS two workers reserved USD 6.00 from one USD 7.00 parent with USD 1.00 left
+PASS retirement stopped the old approved request and the replacement shares the unchanged parent
+PASS the key stayed active, but mission cancellation stopped the approved replacement request
+PASS grant inspections preserved the audit head
+2.3.0
+2.3.0
+PASS repeat install preserved the existing kit
+2.3.0
+2.3.0
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"vUJk0W1ay5hBU-gz2xcXbqhT5-Y3-LK9IUEmdb1tEYY","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS README commands used the selected installation after moving it into place
+
+added 4 packages in 2s
+PASS installed the matching kit, ran both demos and recovery, and reinstalled the client offline
+
+--- STDERR ---
+
