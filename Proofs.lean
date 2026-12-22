@@ -2,6 +2,7 @@ import AgentId.Model
 
 -- Report the kernel assumptions of the pure authorization and accounting theorems.
 #print axioms AgentId.capacity_matches_debit
+#print axioms AgentId.remaining_accounts_for_usage
 #print axioms AgentId.debit_preserves_limits
 #print axioms AgentId.debit_consumes_remaining
 #print axioms AgentId.last_call_consumes_allowance

@@ -3,7 +3,7 @@
 
 **Status:** active
 **Phase:** build
-**Current version:** v2.2.0
+**Current version:** v2.3.0
 **Empty review rounds:** 0
 **Next review:** none
 **Schedule reviews:** no
@@ -21,6 +21,8 @@ The [OPA CLI](https://www.openpolicyagent.org/docs/cli#eval) exposes explanation
 
 The [22 December review of operator workflows](docs/research/identity-lifecycle.md#shared-budgets-and-review-decisions) compared Azure API Management shared counters with human approval in the OpenAI Agents SDK and LangChain. The receiving tool needs to show the exact business operation and where a shared limit applies, without reserving capacity just to display a proposal.
 
+The [worker retirement review](docs/research/identity-lifecycle.md#which-work-stops-when-a-key-retires) compared Microsoft Entra administration, SPIFFE updates and provider revocation in Auth0. The gate can explain the signed path a broker supplies. The broker remains responsible for finding outstanding grants, and each provider controls its own credentials.
+
 ## Assumptions
 
 Linux x86-64 is the native target. The optional Node client shares the same Lean decision point. Each tenant and origin has one authoritative ledger. Operators provide identity proofing, authenticated transport, consent, key custody and downstream execution.
@@ -28,6 +30,14 @@ Linux x86-64 is the native target. The optional Node client shares the same Lean
 The exercises use disposable local identities, a private ledger and the packaged binaries. They measure the evaluation workflow. There is no production usage sample.
 
 ## Versions
+
+### v2.3.0 · inspect a handover without acting as the worker (local evaluation)
+
+- [x] Verify the supplied grant path without a worker proof. UAT-01 on `167b9e577db2` checked every link, the final enrollment and expiry.
+- [x] Attribute withdrawals to their first affected grant and preserve prior usage and history. UAT-01 checked nine Lean theorems including the accounting identity for valid usage. UAT-11 verified that inspection preserved the audit head.
+- [x] Retire before reconciling, preserve the surviving parent and replace the worker. UAT-01 persisted a single allow for the remaining dollar. UAT-05, UAT-09 and UAT-11 checked both queued denials.
+- [x] Verify the native rebuild and both clients in UAT-04 through UAT-09. The installer also passed a separate exercise against the retained 2.1 kit at `ec92a2db50cc`.
+- [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 ### v2.2.0 · review an exact operation before approving it (local evaluation)
 
@@ -62,7 +72,7 @@ See the [acceptance record](uat/UAT-LOG.md) and [workflow](WORKFLOW.md).
 
 A current security assessment receipt is required for release. Operator readiness also requires a deployment-specific review of the [operating boundaries](SECURITY.md).
 
-Hosted Daybreak scans cannot resolve this SHA-256 repository. Bill is running the [local Codex Security scan](WORKFLOW.md#independent-assessment) of the release revision himself with his OpenAI sign-in. Triage of the findings waits on that result.
+Hosted Daybreak could list the repository but could not resolve it for assessment. The cause and language coverage remain unconfirmed. The [release decision](WORKFLOW.md#independent-assessment) needs a completed independent assessment of the proposed commit covering Lean, C and TypeScript, resolution of any findings and a matching Anvil receipt.
 
 ## Review log
 
@@ -74,12 +84,14 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 
 - 2026-12-22 — In a two-worker evaluation of 2.1.0, the first worker spent USD 4.00 from a USD 7.00 shared grant. A USD 3.00 request by that worker and a USD 4.00 request by its sibling both returned `exhausted`. Only the first worker lacked funds at its own level. The sibling could still spend USD 3.00. A reviewer needed the limiting grant before approving the operation. Select a verified, non-reserving snapshot of this specific proposal for 2.2.0.
 
+- 2026-12-22 — A local 2.2.0 trial retired a worker after two siblings spent USD 4.00 and USD 2.00 from the same USD 7.00 parent. Retirement blocked the old presentation. A replacement key had a new USD 6.00 child but only USD 1.00 remained at the parent. Mission cancellation later blocked that replacement without disabling its key. Key status and event history alone could not tell an operator what remained. Select a private inspection of supplied broker records and a rehearsal of the handover for 2.3.0.
+
 ## Work log
 
 - 2026-12-15 — Imported the Lean gate and compatible client. Verified seven acceptance journeys, including a fresh install and recovery of the complete source history.
 - 2026-12-15 — Included the release check in the native package and added an eighth test to rebuild from the extracted archive.
 - 2026-12-15 — Restored the downloaded [Linux build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/49454551108) and verified both packages. Repeated all eight journeys offline on `1f4f4ae5475d` after fixing the batch test timing. Release assessment remains open.
-- 2026-12-15 — Traced the Daybreak resolution failure to the SHA-256 object format. GitHub resolved `2177927f4f2e` through its API and Git protocol, a SHA-1 client failed with `mismatched algorithms` and Codex Security CLI 0.13.0 recorded the full revision in an offline dry run and mock scan. Bill chose to run the real local scan himself. Next is triage of its findings.
+- 2026-12-15 — GitHub resolved `2177927f4f2e` through its API and Git protocol. A separate SHA-1 client failed with `mismatched algorithms`. The local dry run and mock recorded the full SHA-256 revision. Bill planned to obtain an independent result locally. These observations establish neither the vendor cause nor a completed assessment.
 - 2026-12-22 — Reviewed the proposed changes and implementation with separate models. Added receipt correlation, duplicate and out-of-order checks, installed guidance and a lost-response drill. A receipt comparison timed out during simultaneous builds. Reusing the actual enrolled public pins within each fixture resolved the failure without extending the limit.
 - 2026-12-22 — Anvil passed all ten local journeys covering 15 requirements on `762de540c5f0`. The complete kit and a separate rebuild from the Linux archive both passed. Independent release assessment remains open.
 - 2026-12-22 — A further model critique identified two installation gaps. GitHub returned 2.0.0 for the then-current main revision while the guide assumed 2.1.0. An offline download with an empty cache left a partial directory that blocked a second attempt. Read the version from the trusted revision and stage both packages before publishing the local directory. The targeted retry, duplicate and installed README commands passed on a retained 2.1.0 kit.
@@ -87,3 +99,8 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 - 2026-12-22 — Confirmed the merged [KYA 2.1.0 main build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/50969863771) at `ec92a2db50cc`. The downloaded kit matched GitHub’s digest. Restored the source, compared the npm archive to the local candidate and ran the installed demos and recovery.
 - 2026-12-22 — Reviewed the allowance proposal and implementation with a separate model. Added the exact invocation digest, explicit handling of unfunded and fully spent grants, and tests of stale decisions and expiry cleanup. The local preview build passed eight Lean proofs, 12 native scenarios, 65 client tests, the two-way interoperability exercise and installed walkthroughs.
 - 2026-12-22 — Anvil verified all ten journeys and all 18 requirements on `b7df960d5d22`. The concurrent build exposed only the three tracked suites. The 64-request trial produced 64 distinct receipts and the next request was denied. Independent release assessment remains open.
+- 2026-12-22 — Confirmed the merged [KYA 2.2.0 main build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/50973098088) at `4f1c1a093bbe`. The downloaded kit matched GitHub’s digest. Restored the source, compared the npm archive to the local candidate and ran the installed demos and recovery.
+- 2026-12-22 — A different-model review identified a race between reading the old counters and retiring the previous key. The rotation drill now retires the key, inspects the stopped path and derives replacement limits from the remaining consent. The first local run verified the unchanged parent and audit head and denied both queued approvals. Separate operator trials checked 16 inspections across four audit checkpoints, then confirmed that a replacement could reserve the last shared dollar. That successful handover is now a native regression test.
+- 2026-12-22 — Both discovery modes found the three tracked suites on `03285d54fa9d`, but one preview test exceeded its limit by 177 ms. A separate model caught a loss of same-request coverage in the first proposed split. Kept both refusals beside successful reuse and checked the two proof substitutions in a fresh fixture. All four focused preview tests passed with the original deadlines.
+- 2026-12-22 — All 66 tests and both discovery modes passed on `d07b7ff9db5d`. The fix was recorded in Anvil after the rerun. Anvil required later evidence, so the original transcripts were set aside before repeating the checks from a clean commit containing the fix record.
+- 2026-12-22 — Rebuilt the candidate and repeated all 11 Anvil journeys on `167b9e577db2`. All 21 requirements have evidence. During the new build both discovery modes matched the same three tracked suites and all 66 tests passed. Independent assessment remains outstanding.

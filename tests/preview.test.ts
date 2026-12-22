@@ -30,31 +30,56 @@ const policy: Policy = {
 const root = { tenant, audience, principal: 'account-7', mission: 'job-42', holder: planner.identity, depth: 1 };
 const reference = (raw: string) => createHash('sha256').update(raw).digest('base64url');
 
-async function withGate(test: (gate: AgentGate) => Promise<void>) {
+async function withGate(test: (gate: AgentGate, resolvePin: (kid: string) => Identity) => Promise<void>) {
   const directory = mkdtempSync(join(tmpdir(), 'kya-preview-'));
   try {
     const path = join(directory, 'ledger.sqlite');
     const initial = new AgentGate(path, policy);
+    const pins = new Map<string, Identity>();
     try {
       const expiry = Math.floor(Date.now() / 1000) + 600;
-      initial.enroll(broker.identity, 'authority', expiry);
-      initial.enroll(planner.identity, 'agent', expiry);
-      initial.enroll(workerA.identity, 'agent', expiry);
-      initial.enroll(workerB.identity, 'agent', expiry);
-      initial.enroll(reviewer.identity, 'approver', expiry);
+      for (const [key, role] of [
+        [broker, 'authority'], [planner, 'agent'], [workerA, 'agent'], [workerB, 'agent'], [reviewer, 'approver'],
+      ] as const) {
+        pins.set(initial.enroll(key.identity, role, expiry), key.identity);
+      }
     } finally { initial.close(); }
+    // Only direct confirmation assertions use the enrolled identities. The reopened
+    // adapter still resolves every public key through its own native commands.
+    const resolvePin = (kid: string) => {
+      const identity = pins.get(kid);
+      if (!identity) throw new Error('Unknown fixture pin');
+      return identity;
+    };
     const gate = new AgentGate(path);
-    try { await test(gate); } finally { gate.close(); }
+    try { await test(gate, resolvePin); } finally { gate.close(); }
   } finally { rmSync(directory, { recursive: true, force: true }); }
 }
 
+async function siblingProposals(gate: AgentGate) {
+  const parent = await issueGrant(broker, { ...root, scopes: [paid], calls: 2, budget: usd(700) });
+  const childA = await delegateGrant(planner, parent, { holder: workerA.identity, scopes: [paid], calls: 1, budget: usd(400) });
+  const childB = await delegateGrant(planner, parent, { holder: workerB.identity, scopes: [paid], calls: 2, budget: usd(600) });
+  const proposalA = await present(workerA, [parent, childA], gate.challenge(op), op);
+  const proposalB = await present(workerB, [parent, childB], gate.challenge(op), op);
+  return { parent, childA, childB, proposalA, proposalB };
+}
+
+it('rejects an invocation from another leaf or another proof of the same operation', async () => {
+  await withGate(async (gate, resolvePin) => {
+    const { parent, childB, proposalA, proposalB } = await siblingProposals(gate);
+    const anchor = gate.audit();
+    const before = gate.preview(proposalB, op);
+    expect(() => checkPreview(before, { ...proposalB, proof: proposalA.proof }, op, resolvePin)).toThrow('Inconsistent invocation');
+    const anotherB = await present(workerB, [parent, childB], gate.challenge(op), op);
+    expect(() => checkPreview(before, anotherB, op, resolvePin)).toThrow('Inconsistent preview proof');
+    expect(gate.audit()).toEqual(anchor);
+  });
+}, 20000);
+
 it('observes a sibling debit on the shared grant without consuming a previewed proof', async () => {
-  await withGate(async gate => {
-    const parent = await issueGrant(broker, { ...root, scopes: [paid], calls: 2, budget: usd(700) });
-    const childA = await delegateGrant(planner, parent, { holder: workerA.identity, scopes: [paid], calls: 1, budget: usd(400) });
-    const childB = await delegateGrant(planner, parent, { holder: workerB.identity, scopes: [paid], calls: 2, budget: usd(600) });
-    const proposalA = await present(workerA, [parent, childA], gate.challenge(op), op);
-    const proposalB = await present(workerB, [parent, childB], gate.challenge(op), op);
+  await withGate(async (gate, resolvePin) => {
+    const { parent, childA, childB, proposalA, proposalB } = await siblingProposals(gate);
     const ancestor = { grantRef: reference(parent), holder: planner.identity.did };
     const sibling = {
       grantRef: reference(childB), holder: workerB.identity.did, callsRemaining: 2, callsShortfall: 0,
@@ -76,17 +101,7 @@ it('observes a sibling debit on the shared grant without consuming a previewed p
       { ...ancestor, callsRemaining: 2, callsShortfall: 0, budget: { currency: 'USD', remainingMinor: 700, shortfallMinor: 0 } },
       sibling,
     ]);
-    const pins = new Map<string, Identity>();
-    const resolvePin = (kid: string) => {
-      const pin = pins.get(kid) ?? gate.keyStatus(kid).pin.identity;
-      pins.set(kid, pin);
-      return pin;
-    };
-    expect(() => checkPreview(before, { ...proposalB, proof: proposalA.proof }, op, resolvePin)).toThrow('Inconsistent invocation');
-    const anotherB = await present(workerB, [parent, childB], gate.challenge(op), op);
-    expect(() => checkPreview(before, anotherB, op, resolvePin)).toThrow('Inconsistent preview proof');
     expect(() => gate.preview(proposalB, { ...op, body: Buffer.from([0, 255, 43]) })).toThrow('Preview unavailable.');
-
     gate.preview(proposalA, op);
     const approvedA = await approve(reviewer, proposalA, op);
     expect(() => gate.preview(approvedA, op)).toThrow('Preview requires a presentation without approval.');

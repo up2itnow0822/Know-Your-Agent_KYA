@@ -89,6 +89,10 @@ fi
     agent-id LICENSE LICENSE-MIT LEAN-LICENSE LEAN-LICENSES \
     README.md SECURITY.md CHANGELOG.md docs scripts/check-reconciliation.sh
   cp "$kit/COMMIT" "$kit/webmcp-id-$version.tgz" "$stage/"
+  case "$version" in
+    2.1.*|2.2.*) ;;
+    *) tar -xzf "$kit/webmcp-id-linux-x86_64.tar.gz" -C "$stage" scripts/check-rotation.sh ;;
+  esac
   mkdir "$stage/client"
   (
     cd "$stage/client"
@@ -104,6 +108,9 @@ fi
   "$client" doctor
   "$client" demo
   bash "$stage/scripts/check-reconciliation.sh" "$WEBMCP_AGENT_ID"
+  if [[ -f "$stage/scripts/check-rotation.sh" ]]; then
+    bash "$stage/scripts/check-rotation.sh" "$WEBMCP_AGENT_ID"
+  fi
   mv -T -n -- "$stage" "$install_root"
   test ! -e "$stage"
   trap - EXIT
@@ -119,7 +126,7 @@ test "$("$client" --version)" = "$version"
 
 The native demo uses temporary keys and a private ledger. The Node demo adds a local HTTP listener. The installed npm tarball remains beside the client so its lockfile's local package path survives removal of the downloaded kit. Continue with [native operations](native.md) and the [Node client](node.md).
 
-In a new shell, set `version` to the installed version printed above. Use `export WEBMCP_AGENT_ID="$HOME/.local/share/kya/$version/agent-id"` and `client="$HOME/.local/share/kya/$version/client/node_modules/.bin/webmcp-id"`. The file beside `agent-id` named `COMMIT` contains the matching revision.
+In a new shell, set `version` to the installed version printed above. Use `export WEBMCP_AGENT_ID="$HOME/.local/share/kya/$version/agent-id"` and `client="$HOME/.local/share/kya/$version/client/node_modules/.bin/webmcp-id"`. The file beside `agent-id` named `COMMIT` contains the matching revision. Starting with 2.3.0, the installer also rehearses [worker rotation](rotation.md) with temporary identities.
 
 ## Build the same kit from trusted source
 

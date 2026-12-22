@@ -41,6 +41,13 @@ echo 'PASS interrupted client installation left the destination free for a retry
 source ./install.sh
 cmp "$kit/COMMIT" "$install_root/COMMIT"
 test -s "$install_root/docs/reconciliation.md"
+case "$version" in
+  2.1.*|2.2.*) ;;
+  *)
+    test -s "$install_root/docs/rotation.md"
+    test -s "$install_root/scripts/check-rotation.sh"
+    ;;
+esac
 if bash ./install.sh >repeat.log 2>&1; then
   echo 'A repeated install replaced the existing kit.' >&2
   exit 1

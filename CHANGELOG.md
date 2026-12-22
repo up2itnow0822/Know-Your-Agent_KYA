@@ -1,5 +1,11 @@
 # Changes
 
+## 2.3.0 · 2026-12-22 · local evaluation
+
+- Added `agent-id inspect DB` and Lean's `inspectGrants` for local ledger administrators to check one signed path. A verified, unexpired path can report both remaining counters and applicable stops, even after retirement.
+- Added a Lean proof that remaining capacity and recorded usage account for each valid limit. The packaged [worker rotation drill](docs/rotation.md) checks that a handover preserves shared usage and that retirement and cancellation stop queued approvals.
+- The WebMCP ID 2 protocol, ledger, Node signing API and authorization decisions remain compatible. Independent release assessment remains open.
+
 ## 2.2.0 · 2026-12-22 · local evaluation
 
 - Added `agent-id preview DB` and `AgentGate.preview` to show remaining calls, money and shortfalls for each grant on a verified proposal. A preview reserves nothing. Authorization checks the current state again.

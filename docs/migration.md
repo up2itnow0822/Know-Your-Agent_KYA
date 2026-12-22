@@ -30,7 +30,7 @@ The CLI and adapter operate on the same native ledger. Changing the client alone
 
 Use a lowercase DNS origin without an explicit port and the exact canonical target URL, including query. Check the [operation test vector](profile.md#operation-test-vector) against your integration. Each batch item commits independently. Match every response ID to the original operation and require its own allow. An interrupted batch may have debited earlier items.
 
-Native key files contain raw 32-byte seeds. Node's `AgentKey.backup` uses encrypted PKCS#8. Restore only with the matching signer. To change custody, enroll a replacement key under the same DID and role, issue fresh grants and retire the old key. Use separate private directories for the ledger and each signing role.
+Native key files contain raw 32-byte seeds. Node's `AgentKey.backup` uses encrypted PKCS#8. Restore only with the matching signer. To change custody, pause work, enroll a replacement under the same DID and role, retire the old key and reconcile the final counters before issuing fresh grants. Follow the [rotation procedure](rotation.md). Use separate private directories for the ledger and each signing role.
 
 If an earlier prototype used a different ledger schema, keep that database offline with its original verifier. Never initialize over an existing ledger or point two active gates at independent copies of one allowance. Quiesce the old issuer, reconcile grants and withdrawals, then enroll fresh keys and issue only reconciled remaining authority.
 

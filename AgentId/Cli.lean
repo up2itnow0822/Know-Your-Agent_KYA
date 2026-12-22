@@ -3,7 +3,7 @@ import Lean
 open Lean
 namespace AgentId.Cli
 
-def version : String := "2.2.0"
+def version : String := "2.3.0"
 
 structure Command where
   name : String
@@ -39,6 +39,9 @@ private def commands : List Command :=
       stdin := "{identity,role,expiresAt}. Use Unix seconds for expiresAt." }
   , { name := "status", operands := ["DB"], summary := "Look up an enrolled key and its current status."
       stdin := "{kid}." }
+  , { name := "inspect", operands := ["DB"], summary :=
+      "Local administration only. Read counters and stops on one signed grant path. Never authorizes."
+      stdin := "{chain}. Supply 1-4 current grants from root to leaf. See docs/rotation.md." }
   , { name := "issue", operands := ["KEY", "DID"], summary := "Sign a root grant and return the compact token."
       stdin := "{tenant,audience,principal,mission,holder,scopes,calls} with optional ttl, depth and budget." }
   , { name := "delegate", operands := ["KEY", "DID"], summary := "Sign a narrower child grant."

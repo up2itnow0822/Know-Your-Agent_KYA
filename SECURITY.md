@@ -37,7 +37,9 @@ The optional `AgentKey.backup` uses encrypted PKCS#8. Protect the passphrase and
 
 ### Rotation, withdrawal and policy
 
-Enroll a fresh key for the same DID and role, confirm `active` with `agent-id status DB` and a JSON `kid` on standard input, and issue replacement grants before retiring the previous key. If the existing key can no longer be trusted, retire it immediately. Enrollment cannot overwrite a pin. A retired planner key also stops downstream grants that depend on its signature.
+Restrict `agent-id inspect DB` to trusted local operators who already administer the ledger and handle the broker's signed grants. Never forward this command through the public tool interface. It can disclose identity, remaining balances and withdrawal targets for a stopped path. Keep records and output private. It takes a transaction lock and checks the ledger clock. It neither authorizes an operation nor establishes that all grants are known.
+
+Pause affected work. Enroll a fresh key for the same DID and role and confirm `active` with `agent-id status DB` and a JSON `kid` on standard input. Retire the previous key, reconcile the final counters and outstanding effects, then issue replacement grants within the remaining consent. If the existing key can no longer be trusted, retire it immediately. Enrollment cannot overwrite a pin. A retired planner key also stops downstream grants that depend on its signature. See the [rotation drill](docs/rotation.md).
 
 Submit the chosen withdrawal as JSON on standard input to `agent-id withdraw DB`. For example, `{"kind":"cancel","value":"order-17"}` stops that mission in the selected ledger.
 

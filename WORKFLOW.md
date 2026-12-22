@@ -1,6 +1,6 @@
 # Know Your Agent release verification
 
-KYA 2.2.0 is for local evaluation. Its [acceptance contract](SPEC.md) adds proposal previews, per-grant shortfalls, competing spending and reviewer displays to the first 15 requirements. Check the [Anvil acceptance log](uat/UAT-LOG.md) for the tested revision. Release clearance remains open pending an independent security assessment.
+KYA 2.3.0 is for local evaluation. Its [acceptance contract](SPEC.md) adds private inspection of signed grant paths, withdrawal reporting and a worker rotation rehearsal to the first 18 requirements. Check the [Anvil acceptance log](uat/UAT-LOG.md) for the tested revision. Release clearance remains open pending an independent security assessment.
 
 ## Source continuity
 
@@ -12,11 +12,13 @@ The first local candidate run under x86-64 emulation exceeded the 60-second chal
 
 ## Reproduce the checks
 
+After a failed journey, record the failure and its original evidence. Commit the correction, record the fix in Anvil and commit the updated ledger before rebuilding. Capture `make candidate` as the first Anvil journey from that clean revision. Start the discovery exercise below while the candidate builds. Anvil requires evidence captured after the latest recorded fix. Keep tracked files unchanged until all captures finish.
+
 Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with Git supporting SHA-256 repositories and Node.js 24 for the optional client. Each evidence file records its command, exit code, source revision and output.
 
 | Check | What the result demonstrates |
 | --- | --- |
-| UAT-01 | Eight checked Lean theorems, known answers, twelve native scenarios and the reservation demo. Verify shared budgets, repeated observations, live challenges, expiry cleanup and the final authorization decision |
+| UAT-01 | Nine checked Lean theorems, known answers, fifteen native scenarios and the reservation demo. Verify granted limits, usage, repeated observations, expiry and the scope of each recorded withdrawal |
 | UAT-02 | Client tests including invocation matching, remaining amounts, absent funding, receipt ordering and mixed decisions. Then exercise an HTTP request, reuse and cancellation |
 | UAT-03 | Independent signing by both clients and one Lean authorization decision point |
 | UAT-04 | A fresh npm consumer can import the client, run the review example, inspect both CLIs and get setup and decision guidance |
@@ -24,14 +26,19 @@ Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with
 | UAT-06 | 64 distinct operations allowed in order, exhaustion on the next request and a verified 68-event audit |
 | UAT-07 | A complete Git bundle cloned with the same SHA-256 revision and a clean tree after rebuilding |
 | UAT-08 | A native build and release check run entirely from the extracted Linux archive |
-| UAT-09 | An empty-cache failure, clean retry from the same kit, duplicate refusal, installed README examples, reconciliation and offline client reinstall |
+| UAT-09 | An empty-cache failure, clean retry from the same kit, duplicate refusal, installed README examples, reconciliation, rotation and offline client reinstall |
 | UAT-10 | The concurrent candidate clone stays outside the checkout and both Vitest discovery modes see exactly the three tracked test suites |
+| UAT-11 | The standalone packaged rotation rehearsal verifies old and replacement key IDs, surviving shared limits, cancellation, the audit head and both queued decisions |
+
+For UAT-11 run `bash scripts/check-rotation.sh` after `make release`. The kit and archive tests also run the drill. Its identities are local and disposable. Real operators must handle the original grants and inspection reports privately.
 
 For UAT-10, run `make release` first to provide the stable packaged executable. While `make candidate` runs, open a second Bash shell at the checkout root and export `SOURCE_COPY` with the absolute path of the candidate's temporary `restored` clone. Run the transcript body from `set -euo pipefail` through the line ending in `npm test` as one Bash script. Omit the transcript prefix `COMMAND: bash -ec`, which loses argument quoting. The script checks the clone's commit and location before comparing the tracked and discovered suites.
 
 In the first 2.1.0 run on `401dee33e02e`, the complete kit passed but a separate receipt test took 20.834 seconds during two concurrent native builds. The comparison reread the same public pins on each assertion. On `762de540c5f0` it reads each pin once per fixture. The 20-second test deadline and the assertions are unchanged.
 
 After an interrupted npm install blocked a retry, `f39cc889db29` added staging and a failed first attempt to UAT-09. The installer derives the package version from the selected trusted revision. For a retained kit, pass its directory and trusted commit to `bash scripts/check-install.sh` from a checkout containing that commit. This local test starts with verified archives. The GitHub download instructions in [the install guide](docs/install.md) additionally require a successful main build and an authenticated artifact digest.
+
+In the first 2.3.0 discovery exercise on `03285d54fa9d`, both modes found the expected suites. The preview test combined proof substitutions, sibling spending and response verification. It took 20.177 seconds under concurrent builds. The proof substitutions now use a separate fixture. Direct confirmation checks use the identities from that fixture's successful enrollments. The public adapter still reopens the ledger and resolves its own pins. The public refusals and the later successful calls use the same proposals. Each test keeps the 20-second limit.
 
 ## Candidate recovery
 
@@ -45,15 +52,12 @@ Use Anvil's release preflight separately on the proposed release revision. Keep 
 
 ## Independent assessment
 
-OpenAI's hosted Daybreak scans list KYA and then fail to resolve it. The evidence points to the SHA-256 object format. GitHub serves the repository and its 64-character commit IDs through the API and the Git protocol. A SHA-1 Git client stops with `mismatched algorithms`. On PR 2 the hosted Codex review reported that commit `353f068d7530` does not exist while GitHub served it, and its review of PR 3 also failed. openai/codex issues [65613](https://github.com/openai/codex/issues/65613) and [65773](https://github.com/openai/codex/issues/65773) report Codex Cloud failing on SHA-256 repositories while SHA-1 controls succeed. A repository's object format is fixed at creation, so KYA cannot switch.
+The proposed **release commit** needs its own completed independent assessment. Record its full 64-character Git ID and the source tree reviewed. The earlier product revision in the acceptance ledger identifies the functional test run. A pull request also has its own head and GitHub tests a temporary merge. None of those IDs substitutes for the revision selected for release.
 
-Scan a clean, complete checkout of the proposed release revision with the Codex Security CLI instead. It reads the checkout directly and records the full SHA-256 revision.
+The independent report should identify the reviewer or service, completion date, included and excluded paths, limitations and findings. Establish coverage for Lean, the native C bindings and TypeScript explicitly. Identify any coverage gaps and resolve them before release. Keep sensitive details private. Document each finding's disposition, verify fixes on the resulting revision, and check the matching Anvil security receipt and all six release gates. A PR approval, quality check or proof of a pure function cannot supply this evidence.
 
-```sh
-npx @openai/codex-security@0.13.0 login
-npx @openai/codex-security@0.13.0 scan . --codex daybreak=true
-```
+### What earlier attempts established
 
-The scan needs a ChatGPT sign-in with Daybreak access and spends scan usage. Version 0.13.0 passed `scan . --dry-run` and a `scan . --mock` rehearsal on `2177927f4f2e`. Those steps make no model calls, so they establish target resolution only. No real scan has run yet.
+Hosted Daybreak listed KYA but could not resolve it. GitHub served the SHA-256 commits through its API and Git protocol. A separate SHA-1 client reported `mismatched algorithms`. The hosted Codex review on PR 2 reported that GitHub commit `353f068d7530` did not exist. The review on PR 3 also failed. Related client reports include [65613](https://github.com/openai/codex/issues/65613) and [65773](https://github.com/openai/codex/issues/65773). The service's cause and its coverage of Lean remain unconfirmed.
 
-Accept a result only when `scan-manifest.json` reports the release commit in `scan.target.revision`, a completed status and no `mock` extension. Reports can contain source excerpts and unpatched findings. Review them privately and keep the reviewed receipt with the release decision. Retry the hosted route after the upstream issues close.
+A local Codex Security CLI 0.13.0 dry run and mock on `2177927f4f2e` recorded the target revision. Neither produced an independent assessment. No current release assessment is recorded.

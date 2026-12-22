@@ -150,6 +150,7 @@ Invoke the executable directly with a trusted argument list. Fix the executable,
 | `policy DB` | Full replacement policy with the same tenant and audience and a different version | Updates policy and invalidates outstanding challenges |
 | `enroll DB` | `{identity,role,expiresAt}` | Key ID as a JSON string. Expiry is an absolute Unix timestamp in seconds |
 | `status DB` | `{kid}` | Returns `pin`, `disabled`, `retired` and `active` for an enrolled key |
+| `inspect DB` | `{chain}` from private broker records | Local administration only. Returns counters and stops on that supplied path. See [worker rotation](rotation.md). |
 | `issue KEY DID` | `{tenant,audience,principal,mission,holder,scopes,calls}` with optional `ttl`, `depth`, `budget` | Root grant as a compact signed JSON string |
 | `delegate KEY DID` | `{parent,terms}`. Terms require `holder`, `scopes`, `calls` and optionally `ttl`, `depth`, `budget` | Signed child grant |
 | `challenge DB` | Operation | One-use nonce as a JSON string |
@@ -196,7 +197,9 @@ jq -e --slurpfile prior prior-head.json '.count == ($prior[0].count + 2)' curren
 
 Use dedicated, local directories owned by the effective user with mode 0700. Use regular, singly linked files owned by that user with mode 0600. Avoid symlinks throughout the path. Use plain local database paths. The native ledger rejects SQLite URI and in-memory names. Create new files with `keygen` and `init` only. Existing files are never replaced by those commands. The native CLI uses **unencrypted 32-byte seed files**. Protect storage, backups and process access accordingly. It does not implement a hardware keystore, an encrypted key container or automatic key recovery. Keep broker, agents, reviewer and ledger under separate administrative control in production.
 
-The key file carries no DID. Supply the same independently verified DID for subsequent commands. Treat a public document as a discovery hint. There is no automatic resolution or trust in the domain. Enroll only after verifying the controller and workload through a trusted channel. Each ledger fixes one role per DID and accepts each key ID once. Use the roles `authority`, `agent` and `approver`. For rotation, enroll a new key under the same DID and role, confirm its active status, issue replacement grants and retire the prior key. Retiring a planner's key also stops its downstream grants.
+The key file carries no DID. Supply the same independently verified DID for subsequent commands. Treat a public document as a discovery hint. There is no automatic resolution or trust in the domain. Enroll only after verifying the controller and workload through a trusted channel. Each ledger fixes one role per DID and accepts each key ID once. Use the roles `authority`, `agent` and `approver`. For planned rotation, enroll a new key under the same DID and role and confirm its active status. Retire the prior key before calculating replacement limits. Retiring a planner's key also stops its downstream grants.
+
+Before rotating a worker, compare the current parent and worker grants with `inspect`. Check past reservations and outstanding effects. Delegate from the same surviving parent with ceilings within the remaining consent. A newly issued root has independent counters. The [rotation walkthrough](rotation.md) shows how to preserve the shared limit and verify the old key's retirement.
 
 ### Consent, limits and handoffs
 
