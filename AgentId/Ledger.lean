@@ -141,10 +141,10 @@ structure Checkpoint where
   checkpoint : String
   deriving FromJson, ToJson
 
-/-- Verify the complete chain. An archived checkpoint constrains the prefix even after
-later commits. A current-head comparison, when requested, is still exact. -/
-def audit (path : String) (expected? : Option String := none)
-    (anchor? : Option Checkpoint := none) : IO Json :=
+/-- Scan once in the ledger transaction. Keep accumulated results private until
+the archived prefix, every receipt and the terminal head have been checked. -/
+private def verifiedHistory (path : String) (expected? : Option String)
+    (anchor? : Option Checkpoint) (initial : α) (step : α → Event → IO α) : IO (Checkpoint × α) :=
   transaction path fun c => do
     let count : Nat ← stored c.db "count"
     let head : String ← stored c.db "checkpoint"
@@ -152,16 +152,63 @@ def audit (path : String) (expected? : Option String := none)
       unless anchor.count > 0 && anchor.count ≤ count && hashOK anchor.checkpoint do
         throw (IO.userError "checkpoint outside history")
     let mut prev := genesis
+    let mut result := initial
     for i in [1:count+1] do
       let r : Receipt ← stored c.db ("event:" ++ toString i)
       unless r.event.seq == i && r.event.previous == prev && sha (toJson r.event).compress == r.hash do
         throw (IO.userError "audit discontinuity")
       if anchor?.any (fun a => a.count == i && a.checkpoint != r.hash) then
         throw (IO.userError "checkpoint mismatch")
+      result ← step result r.event
       prev := r.hash
     unless count > 0 && prev == head && expected?.all (· == head) do
       throw (IO.userError "checkpoint mismatch")
-    return toJson (Checkpoint.mk count head)
+    return (⟨count, head⟩, result)
+
+/-- An archived checkpoint constrains the prefix even after later commits.
+A current-head comparison, when requested, is still exact. -/
+def audit (path : String) (expected? : Option String := none)
+    (anchor? : Option Checkpoint := none) : IO Json := do
+  let (head, _) ← verifiedHistory path expected? anchor? () (fun _ _ => pure ())
+  return toJson head
+
+inductive ReservationResult where
+  | matchingAllow (proofRef decisionId : String) (sequence : Nat)
+  | noMatchingAllow (proofRef : String)
+  deriving BEq
+
+instance : ToJson ReservationResult where
+  toJson
+    | .matchingAllow ref id seq => Json.mkObj [("proofRef", toJson ref), ("status", "matching_allow"),
+        ("decisionId", toJson id), ("sequence", toJson seq)]
+    | .noMatchingAllow ref => Json.mkObj [("proofRef", toJson ref),
+        ("status", "no_matching_allow_through_head")]
+
+structure ReservationReport where
+  head : Checkpoint
+  results : Array ReservationResult
+  deriving ToJson
+
+/-- Locate allow receipts for saved invocation digests. A missing match cannot
+identify a denial. Even a match says nothing about downstream execution. -/
+def reservations (path : String) (anchor : Checkpoint) (proofRefs : Array String) :
+    IO ReservationReport := do
+  unless 0 < proofRefs.size && proofRefs.size ≤ 64 && proofRefs.all hashOK do
+    throw (IO.userError "expected 1–64 proof references")
+  let wanted := Std.HashSet.ofArray proofRefs
+  unless wanted.size == proofRefs.size do throw (IO.userError "duplicate proof reference")
+  let initial : Std.HashMap String (String × Nat) := {}
+  let (head, found) ← verifiedHistory path none (some anchor) initial fun hits event => do
+    if event.kind != "allow" then return hits
+    let ref :: _ := event.refs | throw (IO.userError "missing allow reference")
+    if !wanted.contains ref then return hits
+    if hits.contains ref then throw (IO.userError "multiple allows for one proof")
+    return hits.insert ref (event.id, event.seq)
+  let results := proofRefs.map fun ref =>
+    match found[ref]? with
+    | some (id, seq) => ReservationResult.matchingAllow ref id seq
+    | none => .noMatchingAllow ref
+  return { head, results }
 
 def history (path : String) (after limit : Nat) : IO (Array Receipt) :=
   transaction path fun c => do

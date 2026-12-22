@@ -47,6 +47,16 @@ Three first-party references informed this design. [Azure API Management](https:
 
 ## Durability, recovery and privacy
 
+### From a lost decision to a business record
+
+In a 22 December 2026 trial using KYA 2.3.0, an operator matched two missing responses using three ledger calls and 11 jq invocations across six filters. The protected checkpoint covered event 3. Two pages took the operator through event 6. One request had a reservation with no downstream confirmation. The other had no matching allow. Both remained paused. In a separate trial the walkthrough printed `true` after a reservation and again after its refused replay. The checks passed, but identifying the individual decisions required reopening the files.
+
+First-party references checked on 22 December 2026 distinguish several kinds of identifiers. [OPA decision logs](https://www.openpolicyagent.org/docs/management-decision-logs) expose a decision ID and support masking sensitive fields. [CloudTrail event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-console.html) supports filtering by event ID. Stripe provides a [request ID](https://docs.stripe.com/api/request_ids) for a specific request and documents separate [idempotency keys](https://docs.stripe.com/api/idempotent_requests) for repeat submissions. These are examples of operating practices. KYA has no payment processor or external log index.
+
+In KYA the same invocation can produce several decisions. Retain the proof reference before submission in case the response is lost. A received decision ID identifies one recorded decision. The local `reservations` lookup searches for an allow by proof reference and reports the head it verified. Keep the stable business key in the receiving tool. Only the business system can link that key to the actual outcome.
+
+### Operating requirements
+
 - **Decisions.** An allow commits challenge consumption, every applicable ancestor debit and an audit entry together. A refused operation leaves its challenge and allowance available within the original constraints. Missing state, lock failures, invalid input and other errors must never trigger execution. Some errors occur before a receipt can be written.
 - **Retries.** A used challenge is refused on a repeat submission. A batch ID correlates a result with its request within one batch. The gate does not cache business outcomes by that ID. Use a durable application journal and downstream idempotency. A lost process response can follow an already committed debit. Reconcile before retrying.
 - **Recovery.** Use a quiescent copy or a [SQLite-consistent backup](https://www.sqlite.org/backup.html). Archive event counts and hashes independently after commits. Check a saved prefix using `audit-from` when later entries are expected. Compare the exact terminal hash using `audit` when a known final state is required. A saved prefix gives no assurance about unarchived suffixes or the correctness of all current balances. Verify withdrawals, outstanding work and external effects before resuming from a restore.

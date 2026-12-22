@@ -57,6 +57,8 @@ These stops persist permanently in the ledger. Stop renewal at the issuer and in
 
 Page through `history` with `{"after":0,"limit":1000}` and advance `after` to the last event sequence. Keep identifiers opaque and protect the mapping to principals. Allow receipts contain the proof digest and grant references. Hashes can remain linkable. Store only the minimum data needed for reconciliation and apply an explicit retention policy.
 
+For a lost response, restrict `reservations` to trusted local operators. A lookup checks the entire history in the same type of SQLite transaction as an audit and may delay new decisions on a large ledger. Pause the affected work and protect the checkpoint independently. Treat a matching decision as evidence of reserved capacity only. A restored ledger may omit later work. Consult the [downstream record](docs/reconciliation.md#check-the-business-result) before resolving the incident.
+
 Save the complete `{count,checkpoint}` result of `agent-id audit DB` in an independently protected system, bound to its tenant, origin and ledger. Use a fresh destination for each checkpoint. A chain stored only beside the database cannot establish whether history has been replaced.
 
 - `agent-id audit DB CHECKPOINT` verifies the whole chain and requires the hash to equal the **current** head. Use this for a quiescent backup with a known terminal hash.

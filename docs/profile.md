@@ -102,6 +102,8 @@ Lean receipts contain `event` and `hash`. The hash covers Lean's compact JSON en
 
 Retain checkpoints in a separate protected system. The hash chain by itself cannot establish continuity if the entire history is replaced. The optional Node adapter uses the same native ledger, receipts and checkpoint format. `audit DB CHECKPOINT` requires an exact current terminal hash. `audit-from DB` rechecks from genesis, verifies an earlier protected `{count,checkpoint}` at that sequence and reports the current verified head.
 
+`reservations DB` takes `{anchor,proofRefs}` on standard input. The anchor is a protected `{count,checkpoint}` from this ledger. Supply 1–64 distinct proof digests in the same format as `preview.proofRef`. The command checks the entire history, including records before the anchor, and returns `{head,results}` in input order. A `matching_allow` row has `proofRef`, `status`, `decisionId` (the event ID) and `sequence`. A `no_matching_allow_through_head` row has only `proofRef` and `status`. Denial receipts omit the proof digest. An invalid request, failed audit or second allow for a requested digest fails the whole query. Like an audit, this transaction maintains the ledger clock. It leaves challenges, grant balances and receipt history untouched.
+
 ## Scope of the Lean proofs
 
 `AgentId/Model.lean` proves properties of three pure functions.

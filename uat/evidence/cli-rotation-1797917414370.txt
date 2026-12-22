@@ -1,0 +1,13 @@
+COMMAND: bash scripts/check-rotation.sh
+EXIT_CODE: 0
+DURATION_MS: 7410
+HEAD_SHA: 3b8336142b15701e841b9ff68aff7e08b2ee91c9ee7ec17a9c344a68d152ef4f
+--- STDOUT ---
+PASS incomplete or invalid inspection inputs returned no data
+PASS two workers reserved USD 6.00 from one USD 7.00 parent with USD 1.00 left
+PASS retirement stopped the old approved request and the replacement shares the unchanged parent
+PASS the key stayed active, but mission cancellation stopped the approved replacement request
+PASS grant inspections preserved the audit head
+
+--- STDERR ---
+

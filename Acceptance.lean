@@ -352,6 +352,42 @@ def auditJourney (f : Fixture) : IO Unit := do
   discard <| audit f.path
   expect (← authorize (f.path ++ ".absent") req operation) "unavailable"
 
+def reservationJourney (f : Fixture) : IO Unit := do
+  let anchor : Checkpoint ← asIO (strict (← audit f.path))
+  let req ← signedRequest f
+  let proofRef := sha req.proof
+  let other ← signedRequest f
+  let missing := sha other.proof
+  let before ← reservations f.path anchor #[proofRef]
+  check (before.results == #[.noMatchingAllow proofRef]) "lookup changed pending work"
+  let allowed ← authorize f.path req operation
+  expect allowed "allow"
+  let some receipt := allowed.receipt? | throw (IO.userError "missing receipt")
+  let later : Checkpoint ← asIO (strict (← audit f.path))
+  expect (← authorize f.path req operation) "challenge"
+  expect (← authorize f.path other operation) "exhausted"
+  let head ← audit f.path
+  let expected : Array ReservationResult := #[.noMatchingAllow missing,
+    .matchingAllow proofRef receipt.event.id receipt.event.seq]
+  for checkpoint in [anchor, later] do
+    let report ← reservations f.path checkpoint #[missing, proofRef]
+    check (report.results == expected && toJson report.head == head) "history match or order"
+  let refs := (Array.range 63).map (fun i => sha (toString i)) |>.push proofRef
+  let full ← reservations f.path later refs
+  check (full.results.size == 64 && full.results.back? == expected.back?) "64 lookups"
+  for invalid in [#[], #[proofRef, proofRef], #[proofRef, "bad"], refs.push missing] do
+    refuses (reservations f.path anchor invalid)
+  refuses (reservations f.path { later with checkpoint := sha "other" } #[proofRef])
+  check ((← audit f.path) == head) "lookup appended events"
+  -- A match at an earlier sequence is unusable if the terminal check then fails.
+  transaction f.path fun c => save c.db "checkpoint" anchor.checkpoint
+  refuses (reservations f.path anchor #[proofRef])
+  transaction f.path fun c => save c.db "checkpoint" (head.getObjValD "checkpoint")
+  check ((← audit f.path) == head) "restored terminal checkpoint"
+  -- A synthetic second allow must suspend reconciliation instead of picking a winner.
+  transaction f.path fun c => discard (appendEvent c "allow" "allow" receipt.event.refs)
+  refuses (reservations f.path anchor #[missing, proofRef])
+
 def batchJourney (f : Fixture) : IO Unit := do
   let req ← signedRequest f
   let a : Request := ⟨"a", req, operation⟩
@@ -395,7 +431,8 @@ def main : IO Unit := do
     ("grant inspection balances", inspectionBalancesJourney), ("grant inspection withdrawals", inspectionStopsJourney),
     ("successful replacement and shared debit", replacementJourney), ("expiry", expiryJourney),
     ("six independent transactions", race), ("audit and recovery", auditJourney),
-    ("batch boundaries and order", batchJourney), ("archived checkpoint continuity", continuityJourney)]
+    ("batch boundaries and order", batchJourney), ("archived checkpoint continuity", continuityJourney),
+    ("verified reservation lookup", reservationJourney)]
   for (name, run) in journeys do
     usingFixture run
     IO.println ("PASS " ++ name)

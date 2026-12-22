@@ -3,7 +3,7 @@
 
 **Status:** active
 **Phase:** build
-**Current version:** v2.3.0
+**Current version:** v2.4.0
 **Empty review rounds:** 0
 **Next review:** none
 **Schedule reviews:** no
@@ -23,6 +23,8 @@ The [22 December review of operator workflows](docs/research/identity-lifecycle.
 
 The [worker retirement review](docs/research/identity-lifecycle.md#which-work-stops-when-a-key-retires) compared Microsoft Entra administration, SPIFFE updates and provider revocation in Auth0. The gate can explain the signed path a broker supplies. The broker remains responsible for finding outstanding grants, and each provider controls its own credentials.
 
+The [recovery workflow review](docs/research/identity-lifecycle.md#from-a-lost-decision-to-a-business-record) compared decision IDs in OPA, event lookup in CloudTrail, and the separate request and idempotency keys in Stripe. The receiving tool needs a way to match a saved proof to a prior allow even when the response never arrived. Only the business application can confirm that the effect committed.
+
 ## Assumptions
 
 Linux x86-64 is the native target. The optional Node client shares the same Lean decision point. Each tenant and origin has one authoritative ledger. Operators provide identity proofing, authenticated transport, consent, key custody and downstream execution.
@@ -30,6 +32,14 @@ Linux x86-64 is the native target. The optional Node client shares the same Lean
 The exercises use disposable local identities, a private ledger and the packaged binaries. They measure the evaluation workflow. There is no production usage sample.
 
 ## Versions
+
+### v2.4.0 · match missing responses to verified reservations (local evaluation)
+
+- [x] Query up to 64 distinct proof references in input order. UAT-01 on `db156b29cec0` matched the same allow using checkpoints before and at its receipt, returned an explicit no-match for a second proof and exercised 64 inputs. The separate operator trial in the work log matched two allows on opposite sides of checkpoint 504.
+- [x] Withhold invalid or ambiguous results. UAT-01 and UAT-12 rejected invalid inputs, duplicate matches and failed terminal verification. The audit head, live challenge and usage were preserved.
+- [x] Distinguish an approval refusal, an allowed reservation and a refused replay. UAT-05 verified the three receipts, original balances and unchanged audit head across signing.
+- [x] Verify the published incident procedure against independent history and business records. UAT-05 exercised packaged recovery, UAT-08 rebuilt the archive, UAT-09 checked the installed guide and UAT-12 verified the failed lookup and retry against a separate booking record.
+- [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 ### v2.3.0 · inspect a handover without acting as the worker (local evaluation)
 
@@ -86,6 +96,8 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 
 - 2026-12-22 — A local 2.2.0 trial retired a worker after two siblings spent USD 4.00 and USD 2.00 from the same USD 7.00 parent. Retirement blocked the old presentation. A replacement key had a new USD 6.00 child but only USD 1.00 remained at the parent. Mission cancellation later blocked that replacement without disabling its key. Key status and event history alone could not tell an operator what remained. Select a private inspection of supplied broker records and a rehearsal of the handover for 2.3.0.
 
+- 2026-12-22 — A 2.3.0 operator needed three ledger commands and 11 jq invocations to correlate two missing responses through a protected checkpoint. The other trial printed `true` for an allowed reservation and again for a refused replay. Select a single verified lookup and a walkthrough that identifies each decision. Keep execution and business recovery external.
+
 ## Work log
 
 - 2026-12-15 — Imported the Lean gate and compatible client. Verified seven acceptance journeys, including a fresh install and recovery of the complete source history.
@@ -104,3 +116,7 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 - 2026-12-22 — Both discovery modes found the three tracked suites on `03285d54fa9d`, but one preview test exceeded its limit by 177 ms. A separate model caught a loss of same-request coverage in the first proposed split. Kept both refusals beside successful reuse and checked the two proof substitutions in a fresh fixture. All four focused preview tests passed with the original deadlines.
 - 2026-12-22 — All 66 tests and both discovery modes passed on `d07b7ff9db5d`. The fix was recorded in Anvil after the rerun. Anvil required later evidence, so the original transcripts were set aside before repeating the checks from a clean commit containing the fix record.
 - 2026-12-22 — Rebuilt the candidate and repeated all 11 Anvil journeys on `167b9e577db2`. All 21 requirements have evidence. During the new build both discovery modes matched the same three tracked suites and all 66 tests passed. Independent assessment remains outstanding.
+- 2026-12-22 — Confirmed the merged [KYA 2.3.0 main build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/50979317409) at `592e0ee285e2`. The downloaded kit matched GitHub’s digest. Restored the source, compared the npm archive to the local candidate and ran the installed demos and recovery.
+- 2026-12-22 — A separate model reviewed the design and implementation. The lookup checks the full history through the terminal receipt. The exercise saves the checkpoint used for each report, identifies failed attempts privately and matches results with business records without retrying work. A separate operator exercise with the local 2.4.0 archive returned matches at sequences 1005 and 4 in requested order across a protected checkpoint at 504. Independent history pages confirmed both IDs and the same audit head.
+- 2026-12-22 — All 12 local journeys passed for `3b8336142b15` across 24 requirements. A second model confirmed that the root contributor guide overstated what the hosted Daybreak failure established. Preserved the results for that revision.
+- 2026-12-22 — Repeated all 12 journeys on `db156b29cec0` after correcting the contributor guide. The 24 requirements have fresh evidence, including nine Lean theorems, 16 native scenarios, 66 client tests and both installed recovery exercises. A first-time operator verified the packaged handover and reconciliation guides. An integrator with a ready approved batch had to write custom code to convert proof digests before submission. Independent release assessment remains outstanding.

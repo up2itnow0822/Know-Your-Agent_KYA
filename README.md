@@ -75,6 +75,10 @@ An active key can belong to a cancelled mission. Use `status` to check a key, `i
 
 Every allow commits a reservation independently, including each item in a batch. Execute only after receiving and verifying the corresponding allow. [Reconcile an uncertain outcome](docs/reconciliation.md) before retrying.
 
+### Find a reservation after a lost response
+
+Pause the affected work. Give `agent-id reservations DB` a protected checkpoint and the proof references saved before submission. It verifies the receipt chain and reports any matching allow decision ID through the current head. [Compare that ID with the business record](docs/reconciliation.md#look-up-reservations-at-a-verified-head). The ledger cannot say whether an invoice was paid. A missing match gives no permission to retry.
+
 Lean callers can `import AgentId`. [AgentId/Example.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Example.lean) demonstrates the API. [AgentId/Model.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Model.lean) contains nine machine-checked theorems about shortfalls, recorded usage, remaining amounts, debit limits, final use, scope, context, time, depth, calls and budget narrowing. The proofs cover pure functions used by the gate. Cryptography, parsing, storage, concurrency, clocks and service integration require separate assurance.
 
 ## Deployment boundaries

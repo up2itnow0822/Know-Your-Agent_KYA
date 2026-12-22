@@ -13,6 +13,7 @@ Decide whether the receiving tool may perform a specific operation.
 - Preview a proposal before approval. Share eligibility checks and accounting inputs across preview, review and authorization. Keep the preview on one ledger snapshot and expose remaining allowances only for the submitted chain.
 - Keep operator inspection separate from the action verifier. Validate every signed link and the final enrolled holder before sharing counters and applicable stops. Retain the live stop checks in every authorization path.
 - Validate the complete batch and unique IDs before processing 1–64 requests in order. Commit each decision independently.
+- Share the full history traversal across audit and reservation lookup. Verify the protected prefix and terminal head before returning results. Match only the first reference of an allow. Preserve input order and report no business outcome.
 
 ## Work Guidance
 Keep the gate's use of `debit` and `narrower` aligned with the theorems reported in `Proofs.lean`. Use `Example.lean` for the disposable reservation walkthrough.
