@@ -166,16 +166,160 @@ def previewValidationJourney (f : Fixture) : IO Unit := do
   withdraw f.path "revoke" (sha grant)
   refuses (preview f.path pending op)
 
+def inspectionBalancesJourney (f : Fixture) : IO Unit := do
+  let [parent, child] := f.chain | throw (IO.userError "expected a delegated chain")
+  let root ← asIO (unpack Grant parent)
+  let leaf ← asIO (unpack Grant child)
+  let planner : GrantCounter := {
+    grantRef := sha parent, holder := f.planner.identity.did, holderKeyId := thumbprint f.planner.identity.x
+    expiresAt := root.value.exp, callsRemaining := 3, budget? := some ⟨"USD", 700⟩
+  }
+  let worker : GrantCounter := {
+    grantRef := sha child, holder := f.worker.identity.did, holderKeyId := thumbprint f.worker.identity.x
+    expiresAt := leaf.value.exp, callsRemaining := 2, budget? := some ⟨"USD", 600⟩
+  }
+  let pending ← signedRequest f
+  let auditBefore ← audit f.path
+  let before ← now
+  let initial ← inspectGrants f.path f.chain
+  let after ← now
+  check (before ≤ initial.observedAt && initial.observedAt ≤ after) "inspection observation time"
+  check (initial.authority == f.issuer.identity.did &&
+    initial.authorityKeyId == thumbprint f.issuer.identity.x &&
+    initial.principal == "account-7" && initial.mission == "order-17") "inspection grant context"
+  check (initial.grants == [planner, worker] && initial.stops.isEmpty) "submitted chain in order"
+  check ((← inspectGrants f.path f.chain).grants == initial.grants) "repeat inspection debited usage"
+  check ((← audit f.path) == auditBefore) "inspection changed audit history"
+  expect (← authorize f.path pending operation) "allow"
+  let remainder := { operation with charge? := some (usd 200) }
+  expect (← authorize f.path (← signedRequest f remainder) remainder) "allow"
+  let exhausted ← inspectGrants f.path f.chain
+  check (exhausted.grants == [
+    { planner with callsRemaining := 1, budget? := some ⟨"USD", 100⟩ },
+    { worker with callsRemaining := 0, budget? := some ⟨"USD", 0⟩ }]) "funded zero after spending"
+
+  let unfunded ← issueGrant f.issuer {
+    holder := f.worker.identity, calls := 1, scopes := [{ scope with resource := "unlisted" }]
+    tenant := f.policy.tenant, audience, principal := "account-8", mission := "unfunded"
+  }
+  let unfundedGrant ← asIO (unpack Grant unfunded)
+  let independent ← inspectGrants f.path [unfunded]
+  check (independent.grants == [
+    { worker with grantRef := sha unfunded, expiresAt := unfundedGrant.value.exp,
+                  callsRemaining := 1, budget? := none }]) "unfunded grant outside local operation rules"
+
+def inspectionStopsJourney (f : Fixture) : IO Unit := do
+  let [parent, child] := f.chain | throw (IO.userError "expected a delegated chain")
+  let root ← asIO (unpack Grant parent)
+  let leaf ← asIO (unpack Grant child)
+  let baseline ← inspectGrants f.path f.chain
+  let pending ← signedRequest f
+  let retirement : PathStop := ⟨"retire", thumbprint f.planner.identity.x, sha parent⟩
+  withdraw f.path retirement.kind retirement.value
+  let stopped ← inspectGrants f.path f.chain
+  check (stopped.grants == baseline.grants && stopped.stops == [retirement]) "retired ancestor and intact counters"
+  expect (← authorize f.path pending operation) "withdrawn"
+
+  let wrongTenant ← signToken f.issuer { root.value with tenant := "another-tenant" }
+  let wrongAudience ← signToken f.issuer { root.value with aud := "https://another.example" }
+  refuses (inspectGrants f.path [wrongTenant])
+  refuses (inspectGrants f.path [wrongAudience])
+  let wrongParent ← signToken f.planner { leaf.value with parent? := some (sha "another parent") }
+  refuses (inspectGrants f.path [parent, wrongParent])
+  let unrelatedSignature ← f.planner.signMessage root.input
+  refuses (inspectGrants f.path [parent, leaf.input ++ "." ++ unrelatedSignature])
+
+  let other ← generate (System.FilePath.mk f.path).parent.get! "unenrolled"
+  let terms : Terms := { holder := other.identity, calls := 1, scopes := [scope] }
+  let unpinned ← delegateGrant f.planner parent terms
+  refuses (inspectGrants f.path [parent, unpinned])
+  let wrongRole ← delegateGrant f.planner parent { terms with holder := f.reviewer.identity }
+  refuses (inspectGrants f.path [parent, wrongRole])
+  discard <| enroll f.path ⟨other.identity, "agent", (← now) + 120⟩
+  check ((← inspectGrants f.path [parent, unpinned]).stops == [retirement]) "enrolled terminal on stopped path"
+  let unrelated ← issueGrant f.issuer {
+    toTerms := terms, tenant := f.policy.tenant, audience, principal := "account-8", mission := "order-18"
+  }
+  let localStops : List PathStop := [
+    ⟨"disable", f.worker.identity.did, sha child⟩, ⟨"cancel", "order-17", sha parent⟩,
+    ⟨"disablePrincipal", "account-7", sha parent⟩, ⟨"revoke", sha parent, sha parent⟩,
+    ⟨"revoke", sha child, sha child⟩]
+  for stop in localStops do withdraw f.path stop.kind stop.value
+  check ((← inspectGrants f.path [unrelated]).stops.isEmpty) "withdrawals scoped to the submitted path"
+  let issuerStop : PathStop := ⟨"disable", f.issuer.identity.did, sha parent⟩
+  withdraw f.path issuerStop.kind issuerStop.value
+  let auditBefore ← audit f.path
+  let report ← inspectGrants f.path f.chain
+  let expected := retirement :: issuerStop :: localStops
+  check (report.stops.length == expected.length && expected.all report.stops.contains &&
+    report.grants == baseline.grants) "all verified withdrawals identify the first affected grant"
+  check ((← audit f.path) == auditBefore) "stopped inspection changed audit history"
+
+def replacementJourney (f : Fixture) : IO Unit := do
+  let [parent, _] := f.chain | throw (IO.userError "expected a delegated chain")
+  let dir := (System.FilePath.mk f.path).parent.get!
+  let sibling ← generate dir "sibling"
+  let freshWorker ← generate dir "replacement"
+  let replacement := { freshWorker with identity := { freshWorker.identity with did := f.worker.identity.did } }
+  let expiry := (← now) + 120
+  discard <| enroll f.path ⟨sibling.identity, "agent", expiry⟩
+  let siblingGrant ← delegateGrant f.planner parent {
+    holder := sibling.identity, calls := 2, scopes := [scope], budget? := some (usd 500) }
+  let second := { f with worker := sibling, chain := [parent, siblingGrant] }
+  expect (← authorize f.path (← signedRequest f) operation) "allow"
+  let two := { operation with charge? := some (usd 200) }
+  expect (← authorize f.path (← signedRequest second two) two) "allow"
+  let kid ← enroll f.path ⟨replacement.identity, "agent", expiry⟩
+  withdraw f.path "retire" (thumbprint f.worker.identity.x)
+  let [rootBefore, old] := (← inspectGrants f.path f.chain).grants
+    | throw (IO.userError "missing retiring path")
+  check (rootBefore.budget? == some ⟨"USD", 100⟩ && old.callsRemaining == 1 &&
+    old.budget? == some ⟨"USD", 200⟩) "reconciled counters at retirement"
+  let child ← delegateGrant f.planner parent {
+    holder := replacement.identity, calls := 1, scopes := [scope], budget? := some (usd 100) }
+  let next := { f with worker := replacement, chain := [parent, child] }
+  let one := { operation with charge? := some (usd 100) }
+  let req ← signedRequest next one
+  let prior : Checkpoint ← asIO (strict (← audit f.path))
+  let result ← authorize f.path req one
+  expect result "allow"
+  check (result.actor?.any (fun a => a.keyId == kid && a.grantRefs == [sha parent, sha child]))
+    "replacement actor and surviving grant"
+  let #[receipt] ← history f.path prior.count 2
+    | throw (IO.userError "expected exactly one replacement receipt")
+  check (receipt.event.kind == "allow" && receipt.event.reason == "allow" &&
+    receipt.event.refs == [sha req.proof, sha parent, sha child] &&
+    result.receipt?.any (fun r => toJson r == toJson receipt)) "persisted replacement allow"
+  let latest : Checkpoint ← asIO (strict (← audit f.path none (some prior)))
+  check (latest.count == prior.count + 1 && latest.checkpoint == receipt.hash)
+    "replacement receipt extends the prior head"
+  let [rootAfter, fresh] := (← inspectGrants f.path next.chain).grants
+    | throw (IO.userError "missing replacement path")
+  check (rootAfter.callsRemaining == 0 && rootAfter.budget? == some ⟨"USD", 0⟩ &&
+    fresh.callsRemaining == 0 && fresh.budget? == some ⟨"USD", 0⟩) "replacement consumed final capacity"
+  check ((← inspectGrants f.path f.chain).grants == [rootAfter, old]) "retired leaf changed"
+  let cent := { operation with charge? := some (usd 1) }
+  expect (← authorize f.path (← signedRequest second cent) cent) "exhausted"
+
 def expiryJourney (f : Fixture) : IO Unit := do
   let req ← signedRequest f
   let proof ← asIO (unpack Invocation req.proof)
   check (timely proof.value.toCommon (proof.value.exp - 1) 60) "last valid second"
   check (!timely proof.value.toCommon proof.value.exp 60) "exclusive expiry"
+  let transient ← generate (System.FilePath.mk f.path).parent.get! "transient"
+  let pinned ← issueGrant f.issuer {
+    holder := transient.identity, calls := 1, scopes := [scope], tenant := f.policy.tenant,
+    audience, principal := "account-7", mission := "expiring-pin"
+  }
   let grant ← issueGrant f.issuer {
     holder := f.worker.identity, calls := 1, scopes := [scope], ttl? := some 2
     budget? := some (usd 500), tenant := f.policy.tenant, audience
     principal := "account-7", mission := "expiring"
   }
+  let expiresAt := (← asIO (unpack Grant grant)).value.exp
+  discard <| enroll f.path ⟨transient.identity, "agent", expiresAt⟩
+  discard <| inspectGrants f.path [pinned]
+  discard <| inspectGrants f.path [grant]
   let shortLived := { f with chain := [grant] }
   let short ← signedRequest shortLived
   expect (← authorize f.path (← signedRequest shortLived) operation) "allow"
@@ -187,6 +331,8 @@ def expiryJourney (f : Fixture) : IO Unit := do
   discard <| preview f.path { req with approval? := none } operation
   check (!(← hasUsage)) "preview left expired grant usage behind"
   check (before == (← audit f.path)) "expiry cleanup changed history"
+  refuses (inspectGrants f.path [grant])
+  refuses (inspectGrants f.path [pinned])
   expect (← authorize f.path short operation) "expired"
   expect (← authorize f.path req operation) "allow"
 
@@ -245,7 +391,9 @@ def main : IO Unit := do
   let journeys := [("enrollment", identityJourney), ("delegation", delegationJourney),
     ("intent and approval", intentJourney), ("policy", policyJourney),
     ("shared parent allowance", siblingsJourney), ("preview balances and final authorization", previewBalancesJourney),
-    ("preview validation and unpriced allowance", previewValidationJourney), ("expiry", expiryJourney),
+    ("preview validation and unpriced allowance", previewValidationJourney),
+    ("grant inspection balances", inspectionBalancesJourney), ("grant inspection withdrawals", inspectionStopsJourney),
+    ("successful replacement and shared debit", replacementJourney), ("expiry", expiryJourney),
     ("six independent transactions", race), ("audit and recovery", auditJourney),
     ("batch boundaries and order", batchJourney), ("archived checkpoint continuity", continuityJourney)]
   for (name, run) in journeys do

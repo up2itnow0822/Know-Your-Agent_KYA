@@ -30,6 +30,10 @@ private def signing (command file name : String) : IO Json := do
   | "approve" => return toJson (← approve key (← param data "presentation") (← param data "operation"))
   | _ => throw (IO.userError "unknown command")
 
+private structure InspectRequest where
+  chain : List String
+  deriving FromJson, ToJson
+
 private def ledger (command path : String) : IO Json := do
   let data ← input
   match command with
@@ -37,6 +41,9 @@ private def ledger (command path : String) : IO Json := do
   | "policy" => updatePolicy path (← asIO (strict data))
   | "enroll" => return toJson (← enroll path (← asIO (strict data)))
   | "status" => return ← keyStatus path (← param data "kid")
+  | "inspect" =>
+    let req : InspectRequest ← asIO (strict data)
+    return toJson (← inspectGrants path req.chain)
   | "challenge" => return toJson (← challenge path (← asIO (strict data)))
   | "audit-from" => return ← audit path none (some (← asIO (strict data)))
   | "batch" =>

@@ -11,6 +11,7 @@ Decide whether the receiving tool may perform a specific operation.
 ## Local Contracts
 - Review leaves authority unspent. An allow consumes the challenge, debits every grant and records the receipt in one transaction.
 - Preview a proposal before approval. Share eligibility checks and accounting inputs across preview, review and authorization. Keep the preview on one ledger snapshot and expose remaining allowances only for the submitted chain.
+- Keep operator inspection separate from the action verifier. Validate every signed link and the final enrolled holder before sharing counters and applicable stops. Retain the live stop checks in every authorization path.
 - Validate the complete batch and unique IDs before processing 1–64 requests in order. Commit each decision independently.
 
 ## Work Guidance

@@ -11,7 +11,7 @@ instructions=$(find "$root" -name AGENTS.md -print -quit)
 test -z "$instructions"
 cmp ../../LICENSE "$root/LICENSE"
 cmp ../../LICENSE-MIT "$root/LICENSE-MIT"
-for script in setup-lean.sh check-release.sh check-reconciliation.sh exercise.sh; do
+for script in setup-lean.sh check-release.sh check-reconciliation.sh check-rotation.sh exercise.sh; do
   cmp "../../scripts/$script" "$root/scripts/$script"
 done
 cd "$root"
@@ -33,3 +33,4 @@ bash first.sh | sed '/^Private exercise directory/d'
 echo 'PASS packaged CLI, four-role reservation, historical checkpoint and two ordered denials'
 bash scripts/exercise.sh "$bin"
 bash scripts/check-reconciliation.sh "$bin"
+bash scripts/check-rotation.sh "$bin"

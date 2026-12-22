@@ -69,7 +69,13 @@ Keep the kit in trusted storage. It contains the full history of that revision. 
 
 For example, a worker with USD 6.00 remaining can still be short on a USD 4.00 request. If another worker spent USD 4.00 from their shared USD 7.00 grant, the parent has only USD 3.00 left. [Preview the proposal](docs/native.md#complete-local-example) to see the parent's USD 1.00 shortfall. A preview reserves nothing. The next decision uses the balances at authorization time.
 
-Lean callers can `import AgentId`. [AgentId/Example.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Example.lean) demonstrates the API. [AgentId/Model.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Model.lean) contains eight machine-checked theorems about shortfalls, remaining amounts, debit limits, final use, scope, context, time, depth, calls and budget narrowing. The proofs cover pure functions used by the gate. Cryptography, parsing, storage, concurrency, clocks and service integration require separate assurance.
+### Check a worker handover
+
+An active key can belong to a cancelled mission. Use `status` to check a key, `inspect` as a local administrator to check a supplied path, and `preview` to check one proposed operation. The [rotation drill](docs/rotation.md) spends USD 6.00 across two workers and keeps the remaining USD 1.00 limit in force when a key changes.
+
+Every allow commits a reservation independently, including each item in a batch. Execute only after receiving and verifying the corresponding allow. [Reconcile an uncertain outcome](docs/reconciliation.md) before retrying.
+
+Lean callers can `import AgentId`. [AgentId/Example.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Example.lean) demonstrates the API. [AgentId/Model.lean](https://github.com/up2itnow0822/Know-Your-Agent_KYA/blob/main/AgentId/Model.lean) contains nine machine-checked theorems about shortfalls, recorded usage, remaining amounts, debit limits, final use, scope, context, time, depth, calls and budget narrowing. The proofs cover pure functions used by the gate. Cryptography, parsing, storage, concurrency, clocks and service integration require separate assurance.
 
 ## Deployment boundaries
 

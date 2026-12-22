@@ -102,6 +102,37 @@ structure Capacity where
   minorShortfall : Nat
   deriving BEq, Repr
 
+structure GrantFunds where
+  currency : String
+  remainingMinor : Nat
+  deriving BEq, ToJson
+
+structure GrantCounter where
+  grantRef : String
+  holder : String
+  holderKeyId : String
+  expiresAt : Nat
+  callsRemaining : Nat
+  budget? : Option GrantFunds
+  deriving BEq, ToJson
+
+structure PathStop where
+  kind : String
+  value : String
+  fromGrant : String
+  deriving BEq, ToJson
+
+/-- Administrative observation of one submitted path. Never an authorization decision. -/
+structure GrantReport where
+  observedAt : Nat
+  authority : String
+  authorityKeyId : String
+  principal : String
+  mission : String
+  grants : List GrantCounter
+  stops : List PathStop
+  deriving BEq, ToJson
+
 /-- Remaining capacity before a debit and the shortfalls for that debit. -/
 def capacity (limit budget amount : Nat) (u : Usage) : Capacity where
   callsRemaining := limit - u.calls
@@ -128,6 +159,12 @@ def debit (limit budget amount : Nat) (u : Usage) : Option Usage :=
   if u.calls < limit ∧ u.spent + amount ≤ budget then
     some ⟨u.calls + 1, u.spent + amount⟩
   else none
+
+theorem remaining_accounts_for_usage {limit budget : Nat} {u : Usage}
+    (calls : u.calls ≤ limit) (funds : u.spent ≤ budget) :
+    (capacity limit budget 0 u).callsRemaining + u.calls = limit ∧
+    (capacity limit budget 0 u).minorRemaining + u.spent = budget :=
+  ⟨Nat.sub_add_cancel calls, Nat.sub_add_cancel funds⟩
 
 theorem capacity_matches_debit (limit budget amount : Nat) (u : Usage) :
     (capacity limit budget amount u).callsShortfall = 0 ∧

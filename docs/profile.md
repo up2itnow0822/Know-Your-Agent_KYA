@@ -78,6 +78,14 @@ The snapshot contains `observedAt` in Unix seconds, the invocation digest `proof
 
 The snapshot contains no approval, permission or receipt. It preserves unexpired challenges, live grant usage and all event history. Normal clock checks still apply. Expiry cleanup may remove expired challenge and usage records from the ledger. The service must match the displayed business record to its trusted route, price, recipient and operation. A reviewer can request a change or decline without signing. A change requires a fresh operation proof. Always call `authorize` at execution because another worker can spend capacity immediately.
 
+### Local inspection during a handover
+
+`inspect` accepts only `{chain}`, with one to four compact grants in root-to-leaf order. The operator already has administrative ledger access. The gate checks tenant, audience, current authority, time, signatures, enrollment roles and exact keys, links and delegation constraints. The last holder must have an unexpired matching agent pin. Any invalid input, expired grant or pin, or unverifiable link fails the whole request. Permanent withdrawals can still be reported while this evidence is current. A surviving parent can be submitted separately.
+
+The report contains `observedAt`, `authority`, `authorityKeyId`, `principal`, `mission`, `grants` and `stops`. A grant row contains `grantRef`, `holder`, `holderKeyId`, `expiresAt`, `callsRemaining` and optionally `budget` with `currency` and `remainingMinor`. Each applicable stop records its `kind`, target `value` and first affected reference `fromGrant`. A stop affects the suffix from that row onward. A repeated target of the same kind appears once at its earliest affected row. Stop ordering has no significance.
+
+No operation, proof, nonce or approval is required for this private report. It makes no operation-specific policy decision and never asserts proof of possession by the last holder. The counters describe usage even when a stop makes the path unusable. An empty stop list cannot establish permission or identify unsubmitted siblings. Keep the report inside the administrative boundary.
+
 ## Transaction boundary
 
 Verification runs synchronously under SQLite BEGIN IMMEDIATE. The gate reads current policy, checks time, pins, signatures, handoffs, local rules, nonce, cancellations and remaining quota. A decision can consume its nonce only once. A successful decision increments the call count and cumulative charge for every link and records an allow receipt before committing. A denial does not debit quotas or consume the nonce. Missing or unusable state cannot return an allow.
