@@ -1,0 +1,61 @@
+COMMAND: bash -ec set -euo pipefail
+test "$(git -C "$SOURCE_COPY" rev-parse HEAD)" = "$(git rev-parse HEAD)"
+test -f "$SOURCE_COPY/tests/compat.test.ts"
+case "$(realpath "$SOURCE_COPY")/" in "$PWD"/*) exit 1;; esac
+expected=$(git ls-files "tests/*.test.ts" | LC_ALL=C sort)
+for mode in all scoped; do
+  args=()
+  if [[ $mode == scoped ]]; then args=(--dir tests); fi
+  found=$(node_modules/.bin/vitest list --filesOnly "${args[@]}" | LC_ALL=C sort)
+  test "$found" = "$expected"
+  echo "PASS $mode discovery matched the tracked tests while a candidate was building"
+  echo "$found"
+done
+test -f "$SOURCE_COPY/tests/compat.test.ts"
+WEBMCP_AGENT_ID="$PWD/.lake/release/agent-id" npm test
+EXIT_CODE: 1
+DURATION_MS: 96076
+HEAD_SHA: 03285d54fa9df978ba3e2661bb5c4903a9c62820d67457e2a11dec3e2ce750e3
+--- STDOUT ---
+PASS all discovery matched the tracked tests while a candidate was building
+tests/compat.test.ts
+tests/identity.test.ts
+tests/preview.test.ts
+PASS scoped discovery matched the tracked tests while a candidate was building
+tests/compat.test.ts
+tests/identity.test.ts
+tests/preview.test.ts
+
+> webmcp-id@2.3.0 test
+> vitest run --dir tests
+
+
+ RUN  v4.1.2 /workspace/Know-Your-Agent_KYA
+
+ ❯ tests/preview.test.ts (3 tests | 1 failed) 29996ms
+   × observes a sibling debit on the shared grant without consuming a previewed proof 20177ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 64 passed (65)
+   Start at  04:40:59
+   Duration  80.29s (transform 5.52s, setup 0ms, import 10.26s, tests 105.11s, environment 2ms)
+
+
+--- STDERR ---
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/preview.test.ts > observes a sibling debit on the shared grant without consuming a previewed proof
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/preview.test.ts:51:1
+     49| }
+     50|
+     51| it('observes a sibling debit on the shared grant without consuming a p…
+       | ^
+     52|   await withGate(async gate => {
+     53|     const parent = await issueGrant(broker, { ...root, scopes: [paid],…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+

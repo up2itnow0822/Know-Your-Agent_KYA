@@ -1119,6 +1119,19 @@
         "REQ-015"
       ],
       "summary": "During a concurrent candidate build both discovery modes found exactly three tracked suites, with 65 client tests passing once."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-discovery-1797914540353.txt",
+      "evidence_sha256": "92d956bc9eaca81948708642b9dd604bd74cfaf0bfbcde51b5adaad3ccd5991d",
+      "head_sha": "03285d54fa9df978ba3e2661bb5c4903a9c62820d67457e2a11dec3e2ce750e3",
+      "id": "UAT-10",
+      "journey": "web",
+      "outcome": "FAIL",
+      "recorded_at": 1797914581.078991,
+      "req_ids": [
+        "REQ-015"
+      ],
+      "summary": "Both discovery modes matched all three tracked suites. The combined sibling allowance and response confirmation test took 20177 ms during concurrent builds, exceeding its 20000 ms limit. The other 64 tests passed."
     }
   ],
   "created_at": 1797303310.7103016,

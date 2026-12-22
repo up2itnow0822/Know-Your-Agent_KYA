@@ -36,6 +36,8 @@ In the first 2.1.0 run on `401dee33e02e`, the complete kit passed but a separate
 
 After an interrupted npm install blocked a retry, `f39cc889db29` added staging and a failed first attempt to UAT-09. The installer derives the package version from the selected trusted revision. For a retained kit, pass its directory and trusted commit to `bash scripts/check-install.sh` from a checkout containing that commit. This local test starts with verified archives. The GitHub download instructions in [the install guide](docs/install.md) additionally require a successful main build and an authenticated artifact digest.
 
+In the first 2.3.0 discovery exercise on `03285d54fa9d`, both modes found the expected suites. The preview test combined proof substitutions, sibling spending and response verification. It took 20.177 seconds under concurrent builds. The proof substitutions now use a separate fixture. Direct confirmation checks use the identities from that fixture's successful enrollments. The public adapter still reopens the ledger and resolves its own pins. The public refusals and the later successful calls use the same proposals. Each test keeps the 20-second limit.
+
 ## Candidate recovery
 
 The required GitHub `build` job runs `make candidate` on Linux x86-64 with full Git history. On pull requests GitHub tests the merge revision. On pushes to main it tests the resulting commit. Each successful run retains a kit for 14 days. Use the [recovery instructions](README.md#verify-a-complete-candidate) and keep a separate copy for long-term retention.
