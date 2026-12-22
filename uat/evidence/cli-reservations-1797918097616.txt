@@ -1,0 +1,16 @@
+COMMAND: bash scripts/check-reconciliation.sh .lake/release/agent-id
+EXIT_CODE: 0
+DURATION_MS: 6211
+HEAD_SHA: db156b29cec0e567c9d0f8d845ca49e2e8dc92a307e4ec6d1b3b31a4c8f7df31
+--- STDOUT ---
+PASS verified the earlier checkpoint and paged through the verified head
+PASS reservation lookup matched verified history and preserved the audit, allowance and live challenge
+PASS published incident guide mapped each decision to its booking without displaying proof references
+PASS failed lookup identified its private directory and a fresh report preserved its own checkpoint
+PASS matched the allow receipt to the committed booking-101 record
+PASS found the booking-102 reservation with downstream outcome unknown
+PASS found no matching allow for booking-103 in the verified history
+PASS left both affected bookings paused without resubmitting or executing them
+
+--- STDERR ---
+
