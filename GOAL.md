@@ -1,7 +1,7 @@
 <!-- ue:goal v1 -->
 # Goal: Know Your Agent
 
-**Status:** active
+**Status:** blocked
 **Phase:** build
 **Current version:** v2.5.0
 **Empty review rounds:** 0
@@ -37,10 +37,10 @@ The exercises use disposable local identities, a private ledger and the packaged
 
 ### v2.5.0 · save a recovery map before submission (local evaluation)
 
-- [ ] Extract only item IDs and proof references from a ready batch without the ledger. Compare reviewer-approved and unapproved presentations and prove ID order in Lean in UAT-01.
-- [ ] Check all 64 items against actual receipts and reject invalid input without a partial result. Preserve existing batch behavior for repeated proofs. Verify in UAT-01 and UAT-06.
-- [ ] Join a shuffled business-key list to two approved requests. Require exact coverage before sending and use the saved map directly after discarding the response. Run UAT-12.
-- [ ] Verify the published steps with the shipped binaries, extracted native rebuild and installed kit in UAT-05, UAT-08 and UAT-09.
+- [x] UAT-01 on `2ec7f43f7aa4` verified ten Lean theorems including exact ID order on successful extraction. Two approved references matched the committed receipts. Adding approval preserved the invocation reference.
+- [x] UAT-06 matched all 64 references to their own receipts. Invalid inputs produced no partial list. UAT-01 also exercised independent batch decisions for a repeated proof.
+- [x] UAT-12 rejected missing, wrong and duplicate IDs. The guide joined a shuffled map by ID and discarded the response to two reviewer-approved requests. The saved file identified one reservation and one request without a matching allow through the verified head.
+- [x] UAT-05 compared preview, signed request and allow receipt. UAT-08 rebuilt the native archive and UAT-09 repeated the operator procedures on the installed kit.
 - [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 ### v2.4.0 · match missing responses to verified reservations (local evaluation)
@@ -134,3 +134,4 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 - 2026-12-22 — Repeated all 12 journeys on `db156b29cec0` after correcting the contributor guide. The 24 requirements have fresh evidence, including nine Lean theorems, 16 native scenarios, 66 client tests and both installed recovery exercises. A first-time operator verified the packaged handover and reconciliation guides. An integrator with a ready approved batch had to write custom code to convert proof digests before submission. Independent release assessment remains outstanding.
 - 2026-12-22 — Confirmed the merged [KYA 2.4.0 main build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/50984759937) at `6b053dff0bfd`. The downloaded kit matched GitHub’s digest. Restored the source, compared the npm archive to the local candidate and ran the installed demos and recovery.
 - 2026-12-22 — A second model reviewed the extraction contract and implementation. It identified the need for a map with the right length and a wrong ID, plus direct use of the saved file in recovery. Added both checks and ran the procedure on two approved requests with a shuffled business-key list. A separate 64-item run matched every reference to its corresponding allow receipt. The integrator repeated the 2.4.0 task using the staged 2.5.0 archive and the published preparation block. The service still supplied its business keys, but the integrator needed no manual digest conversion. The recovered booking statuses agreed with verified history.
+- 2026-12-22 — Anvil passed all 12 local journeys covering 27 requirements on `2ec7f43f7aa4`. Lean checked ten theorems. All 17 native scenarios, 66 client tests and the packaged recovery and rotation exercises passed. No production rollout or empty operating review took place. Resume release review when an independent assessment of Lean, C and TypeScript is available for the proposed release commit.

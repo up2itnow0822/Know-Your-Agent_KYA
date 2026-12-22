@@ -1,0 +1,487 @@
+COMMAND: make candidate
+EXIT_CODE: 0
+DURATION_MS: 552542
+HEAD_SHA: 2ec7f43f7aa4bc5e70e32571662e8fa9cc7049a4bc820b7af5e7cdcaf8ea27b5
+--- STDOUT ---
+bash scripts/source-bundle.sh
+The bundle contains this ref:
+2ec7f43f7aa4bc5e70e32571662e8fa9cc7049a4bc820b7af5e7cdcaf8ea27b5 HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha256
+PASS restored clean SHA-256 source from .lake/release/source/2ec7f43f7aa4bc5e70e32571662e8fa9cc7049a4bc820b7af5e7cdcaf8ea27b5/kya.bundle
+bash scripts/check-candidate.sh
+COMMIT: OK
+kya.bundle: OK
+make[1]: Entering directory '/tmp/kya-release.Wc879UJv/restored'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [5/47] Built AgentId.Storage (1.4s)
+✔ [7/47] Built AgentId.Crypto (1.4s)
+✔ [9/47] Built AgentId.Crypto:c.o (508ms)
+✔ [10/47] Built AgentId.Storage:c.o (714ms)
+✔ [11/47] Built «webmcp-id»/libagentio.static (2.2s)
+✔ [13/47] Built AgentId.Model (4.3s)
+✔ [15/47] Built AgentId.Wire (2.5s)
+✔ [17/47] Built AgentId.Cli (7.1s)
+✔ [18/47] Built AgentId.Batch (1.0s)
+✔ [21/47] Built AgentId.Cli:c.o (1.4s)
+✔ [22/47] Built AgentId.Issue (3.6s)
+✔ [24/47] Built AgentId.Ledger (6.8s)
+✔ [26/47] Built AgentId.Batch:c.o (3.7s)
+✔ [27/47] Built AgentId.Wire:c.o (10s)
+✔ [28/47] Built AgentId.Gate (6.0s)
+✔ [30/47] Built AgentId.Example (3.0s)
+✔ [31/47] Built AgentId (1.9s)
+✔ [34/47] Built AgentId.Model:c.o (21s)
+✔ [35/47] Built AgentId.Issue:c.o (14s)
+✔ [36/47] Built AgentId:c.o (288ms)
+✔ [37/47] Built Main (7.1s)
+✔ [39/47] Built AgentId.Example:c.o (8.1s)
+✔ [40/47] Built Acceptance (8.9s)
+✔ [42/47] Built AgentId.Ledger:c.o (23s)
+✔ [43/47] Built AgentId.Gate:c.o (18s)
+✔ [44/47] Built Main:c.o (9.5s)
+✔ [45/47] Built «agent-id»:exe (34s)
+✔ [46/47] Built Acceptance:c.o (46s)
+✔ [47/47] Built acceptance:exe (26s)
+Build completed successfully (47 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.capacity_matches_debit' depends on axioms: [propext]
+'AgentId.remaining_accounts_for_usage' depends on axioms: [propext]
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.debit_consumes_remaining' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.batch_references_preserve_ids' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS preview balances and final authorization
+PASS preview validation and unpriced allowance
+PASS grant inspection balances
+PASS grant inspection withdrawals
+PASS successful replacement and shared debit
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS pre-submission references
+PASS archived checkpoint continuity
+PASS verified reservation lookup
+{"audit":{"checkpoint":"gWaI7N2iJXoBtVDcrVard4h5n1deCXU8Sj-eHXPu7uo","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"C0ylC_QS4JRemMg1VaF1mvsbgYakL6ItbcG5lw3qcro","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+test "$(uname -sm)" = "Linux x86_64"
+mkdir -p .lake/release
+install -m 0755 -s .lake/build/bin/agent-id .lake/release/agent-id
+.lake/release/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+cp "$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
+cp "$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
+tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/check-reconciliation.sh scripts/check-rotation.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS
+make[1]: Leaving directory '/tmp/kya-release.Wc879UJv/restored'
+make[1]: Entering directory '/tmp/kya-release.Wc879UJv/restored'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id
+Build completed successfully (42 jobs).
+bash scripts/exercise.sh
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (1548280 us total), 12 batched (165129 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+make[1]: Leaving directory '/tmp/kya-release.Wc879UJv/restored'
+webmcp-id-linux-x86_64.tar.gz: OK
+{"audit":{"checkpoint":"p47-3aNXF8bT1i-KKzwXtIs-BJT81VQd_8vJ-Zj_lPg","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"status":"ok"}
+{
+  "step": "Proposed operation before approval",
+  "invoice": {
+    "invoice": 42,
+    "payee": "Example Supplies",
+    "revision": 1
+  },
+  "action": "invoice.reserve",
+  "method": "POST",
+  "target": "https://invoices.example/42?revision=1",
+  "charge": {
+    "currency": "USD",
+    "minor": 400
+  },
+  "principal": "account-7",
+  "mission": "order-17",
+  "worker": "did:web:worker.example",
+  "reviewer": "did:web:reviewer.example",
+  "observedAt": 1797919222,
+  "proofExpiresAt": 1797919282,
+  "balances": [
+    {
+      "budget": {
+        "currency": "USD",
+        "remainingMinor": 700,
+        "shortfallMinor": 0
+      },
+      "callsRemaining": 3,
+      "callsShortfall": 0,
+      "holder": "did:web:planner.example"
+    },
+    {
+      "budget": {
+        "currency": "USD",
+        "remainingMinor": 600,
+        "shortfallMinor": 0
+      },
+      "callsRemaining": 2,
+      "callsShortfall": 0,
+      "holder": "did:web:worker.example"
+    }
+  ]
+}
+{"submission":"Before approval","exitStatus":1,"allowed":false,"reason":"approval","decisionId":"NzxBWyBx1WH5O-iAvs6WzuzGtDwxL9y1YWmAq-iBRI8"}
+Approval signed. Grant balances and the audit head are unchanged.
+The approved invocation matches the reference saved at preview.
+{"submission":"With signed approval","exitStatus":0,"allowed":true,"reason":"allow","decisionId":"sQcw9VBndkHNDilnq60JEv3p1-jIla7tHcYh37wuATk"}
+{"submission":"Repeat signed request","exitStatus":1,"allowed":false,"reason":"challenge","decisionId":"It2MeR9lQQmMr1EMaYeFgXDTcHS2yXrInBwylRUJuu4"}
+{
+  "step": "Remaining authority after the allowed reservation",
+  "balances": [
+    {
+      "budget": {
+        "currency": "USD",
+        "remainingMinor": 300,
+        "shortfallMinor": 100
+      },
+      "callsRemaining": 2,
+      "callsShortfall": 0,
+      "holder": "did:web:planner.example"
+    },
+    {
+      "budget": {
+        "currency": "USD",
+        "remainingMinor": 200,
+        "shortfallMinor": 200
+      },
+      "callsRemaining": 1,
+      "callsShortfall": 0,
+      "holder": "did:web:worker.example"
+    }
+  ]
+}
+{"step":"Verified walkthrough head","count":9,"checkpoint":"OhN6jqxz9v3zrY1HRV92FHMBhXIfZtcQ8VYdpefHu1I"}
+PASS approved submission matched the original proposal and the committed allow reference
+{"step":"Decisions found in verified history","decisions":[{"decisionId":"NzxBWyBx1WH5O-iAvs6WzuzGtDwxL9y1YWmAq-iBRI8","seq":6,"kind":"deny","reason":"approval"},{"decisionId":"sQcw9VBndkHNDilnq60JEv3p1-jIla7tHcYh37wuATk","seq":7,"kind":"allow","reason":"allow"},{"decisionId":"It2MeR9lQQmMr1EMaYeFgXDTcHS2yXrInBwylRUJuu4","seq":8,"kind":"deny","reason":"challenge"}]}
+{"step":"Batch after revocation","decisions":[{"id":"first","allowed":false,"reason":"withdrawn"},{"id":"second","allowed":false,"reason":"withdrawn"}]}
+{"step":"Verified head after the batch","previousCount":9,"count":11,"checkpoint":"vZCzsaN_faz0RydKvr27fMvCjzdwWCn65hTPwx97neo"}
+PASS packaged CLI, labeled decisions, verified receipt lookup and two ordered batch denials
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (1532713 us total), 12 batched (274978 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+PASS both approved references matched their preapproval proposals
+PASS preparation rejected missing, mismatched and repeated IDs without publishing or changing the ledger
+PASS published preparation joined shuffled business keys to the exact ready batch
+PASS verified the earlier checkpoint and paged through the verified head
+PASS reservation lookup matched verified history and preserved the audit, allowance and live challenge
+PASS the saved submission map recovered the right bookings after the batch response was lost
+PASS published incident guide mapped each decision to its booking without displaying proof references
+PASS failed lookup identified its private directory and a fresh report preserved its own checkpoint
+PASS matched the allow receipt to the committed booking-101 record
+PASS found the booking-102 reservation with downstream outcome unknown
+PASS found no matching allow for booking-103 in the verified history
+PASS left both affected bookings paused without resubmitting or executing them
+PASS incomplete or invalid inspection inputs returned no data
+PASS two workers reserved USD 6.00 from one USD 7.00 parent with USD 1.00 left
+PASS retirement stopped the old approved request and the replacement shares the unchanged parent
+PASS the key stayed active, but mission cancellation stopped the approved replacement request
+PASS grant inspections preserved the audit head
+webmcp-id-linux-x86_64.tar.gz: OK
+PASS 64 distinct signed operations, 64 ordered independent allows, 64 unique receipt IDs
+PASS 64 pre-submission references matched all 64 allow receipts in order
+PASS exhaustion on request 65, earlier checkpoint verified, 68 ordered audit events
+PASS oversized, malformed and ambiguous inputs produced no partial reference list
+webmcp-id-linux-x86_64.tar.gz: OK
+make[1]: Entering directory '/tmp/kya-release.Wc879UJv/tmp/tmp.4wrOYYu52l'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+✔ [5/47] Built AgentId.Crypto (989ms)
+✔ [6/47] Built AgentId.Storage (1.1s)
+✔ [9/47] Built AgentId.Crypto:c.o (438ms)
+✔ [10/47] Built AgentId.Storage:c.o (888ms)
+✔ [11/47] Built «webmcp-id»/libagentio.static (2.6s)
+✔ [13/47] Built AgentId.Cli (3.2s)
+✔ [15/47] Built AgentId.Cli:c.o (711ms)
+✔ [16/47] Built AgentId.Model (4.2s)
+✔ [18/47] Built AgentId.Wire (1.7s)
+✔ [20/47] Built AgentId.Batch (1.9s)
+✔ [22/47] Built AgentId.Issue (2.9s)
+✔ [24/47] Built AgentId.Ledger (6.2s)
+✔ [26/47] Built AgentId.Batch:c.o (4.7s)
+✔ [27/47] Built AgentId.Wire:c.o (9.7s)
+✔ [28/47] Built AgentId.Gate (5.4s)
+✔ [30/47] Built AgentId.Example (3.1s)
+✔ [31/47] Built AgentId (2.3s)
+✔ [34/47] Built AgentId.Issue:c.o (14s)
+✔ [35/47] Built AgentId.Model:c.o (19s)
+✔ [36/47] Built AgentId:c.o (580ms)
+✔ [37/47] Built AgentId.Example:c.o (7.2s)
+✔ [38/47] Built Main (7.3s)
+✔ [40/47] Built Acceptance (8.6s)
+✔ [42/47] Built AgentId.Gate:c.o (16s)
+✔ [43/47] Built AgentId.Ledger:c.o (23s)
+✔ [44/47] Built Main:c.o (7.2s)
+✔ [45/47] Built «agent-id»:exe (30s)
+✔ [46/47] Built Acceptance:c.o (39s)
+✔ [47/47] Built acceptance:exe (24s)
+Build completed successfully (47 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.capacity_matches_debit' depends on axioms: [propext]
+'AgentId.remaining_accounts_for_usage' depends on axioms: [propext]
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.debit_consumes_remaining' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.batch_references_preserve_ids' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS preview balances and final authorization
+PASS preview validation and unpriced allowance
+PASS grant inspection balances
+PASS grant inspection withdrawals
+PASS successful replacement and shared debit
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS pre-submission references
+PASS archived checkpoint continuity
+PASS verified reservation lookup
+{"audit":{"checkpoint":"4NKNNN8oCpogsKfNXp0enK8bcMDontvjhUg_783xaxA","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"Tv43bYWS5rI8yrd1xGVW3BvLfxWhCisvUoTAGa4a60U","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+test "$(uname -sm)" = "Linux x86_64"
+mkdir -p .lake/release
+install -m 0755 -s .lake/build/bin/agent-id .lake/release/agent-id
+.lake/release/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+cp "$(lean --print-prefix)/LICENSE" .lake/release/LEAN-LICENSE
+cp "$(lean --print-prefix)/LICENSES" .lake/release/LEAN-LICENSES
+tar czf .lake/release/webmcp-id-linux-x86_64.tar.gz --exclude=AGENTS.md README.md SECURITY.md LICENSE LICENSE-MIT CHANGELOG.md docs AgentId AgentId.lean Main.lean native Acceptance.lean Proofs.lean Makefile lean-toolchain lakefile.lean lake-manifest.json scripts/setup-lean.sh scripts/check-release.sh scripts/check-reconciliation.sh scripts/check-rotation.sh scripts/exercise.sh -C .lake/release agent-id LEAN-LICENSE LEAN-LICENSES
+cd .lake/release && sha256sum webmcp-id-linux-x86_64.tar.gz > SHA256SUMS
+make[1]: Leaving directory '/tmp/kya-release.Wc879UJv/tmp/tmp.4wrOYYu52l'
+webmcp-id-linux-x86_64.tar.gz: OK
+{"audit":{"checkpoint":"miKHMKjQEZK3xpyU_92bmK4na63EOzDeiA3Nu-inqCE","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"status":"ok"}
+{
+  "step": "Proposed operation before approval",
+  "invoice": {
+    "invoice": 42,
+    "payee": "Example Supplies",
+    "revision": 1
+  },
+  "action": "invoice.reserve",
+  "method": "POST",
+  "target": "https://invoices.example/42?revision=1",
+  "charge": {
+    "currency": "USD",
+    "minor": 400
+  },
+  "principal": "account-7",
+  "mission": "order-17",
+  "worker": "did:web:worker.example",
+  "reviewer": "did:web:reviewer.example",
+  "observedAt": 1797919422,
+  "proofExpiresAt": 1797919481,
+  "balances": [
+    {
+      "budget": {
+        "currency": "USD",
+        "remainingMinor": 700,
+        "shortfallMinor": 0
+      },
+      "callsRemaining": 3,
+      "callsShortfall": 0,
+      "holder": "did:web:planner.example"
+    },
+    {
+      "budget": {
+        "currency": "USD",
+        "remainingMinor": 600,
+        "shortfallMinor": 0
+      },
+      "callsRemaining": 2,
+      "callsShortfall": 0,
+      "holder": "did:web:worker.example"
+    }
+  ]
+}
+{"submission":"Before approval","exitStatus":1,"allowed":false,"reason":"approval","decisionId":"sNAE8U6skmJpygtgdPOnwH0S1ZDPGjvxtML-PLBPrq4"}
+Approval signed. Grant balances and the audit head are unchanged.
+The approved invocation matches the reference saved at preview.
+{"submission":"With signed approval","exitStatus":0,"allowed":true,"reason":"allow","decisionId":"uZea_MHW3tysTCxyd_oxYEqdwfgpowQHoHPybha3XSA"}
+{"submission":"Repeat signed request","exitStatus":1,"allowed":false,"reason":"challenge","decisionId":"U8BSs-nsAEcBSvVeK3Xfy-6MFJdrFFBH8jut8fXhNI0"}
+{
+  "step": "Remaining authority after the allowed reservation",
+  "balances": [
+    {
+      "budget": {
+        "currency": "USD",
+        "remainingMinor": 300,
+        "shortfallMinor": 100
+      },
+      "callsRemaining": 2,
+      "callsShortfall": 0,
+      "holder": "did:web:planner.example"
+    },
+    {
+      "budget": {
+        "currency": "USD",
+        "remainingMinor": 200,
+        "shortfallMinor": 200
+      },
+      "callsRemaining": 1,
+      "callsShortfall": 0,
+      "holder": "did:web:worker.example"
+    }
+  ]
+}
+{"step":"Verified walkthrough head","count":9,"checkpoint":"Is23RFLPAAfoTlc2I9BuxXmZ1zA3-2MuXH9RdCkzy_w"}
+PASS approved submission matched the original proposal and the committed allow reference
+{"step":"Decisions found in verified history","decisions":[{"decisionId":"sNAE8U6skmJpygtgdPOnwH0S1ZDPGjvxtML-PLBPrq4","seq":6,"kind":"deny","reason":"approval"},{"decisionId":"uZea_MHW3tysTCxyd_oxYEqdwfgpowQHoHPybha3XSA","seq":7,"kind":"allow","reason":"allow"},{"decisionId":"U8BSs-nsAEcBSvVeK3Xfy-6MFJdrFFBH8jut8fXhNI0","seq":8,"kind":"deny","reason":"challenge"}]}
+{"step":"Batch after revocation","decisions":[{"id":"first","allowed":false,"reason":"withdrawn"},{"id":"second","allowed":false,"reason":"withdrawn"}]}
+{"step":"Verified head after the batch","previousCount":9,"count":11,"checkpoint":"imp_Sten6uPVDnvGO7U35hdXY1p4IxrYN3007uDbomg"}
+PASS packaged CLI, labeled decisions, verified receipt lookup and two ordered batch denials
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+PASS 12 separate decisions (1875547 us total), 12 batched (283392 us total), two independent exhausted grants
+PASS exact restore, one-use proof, allowance, cancellation and extended checkpoint across 33 events
+PASS both approved references matched their preapproval proposals
+PASS preparation rejected missing, mismatched and repeated IDs without publishing or changing the ledger
+PASS published preparation joined shuffled business keys to the exact ready batch
+PASS verified the earlier checkpoint and paged through the verified head
+PASS reservation lookup matched verified history and preserved the audit, allowance and live challenge
+PASS the saved submission map recovered the right bookings after the batch response was lost
+PASS published incident guide mapped each decision to its booking without displaying proof references
+PASS failed lookup identified its private directory and a fresh report preserved its own checkpoint
+PASS matched the allow receipt to the committed booking-101 record
+PASS found the booking-102 reservation with downstream outcome unknown
+PASS found no matching allow for booking-103 in the verified history
+PASS left both affected bookings paused without resubmitting or executing them
+PASS incomplete or invalid inspection inputs returned no data
+PASS two workers reserved USD 6.00 from one USD 7.00 parent with USD 1.00 left
+PASS retirement stopped the old approved request and the replacement shares the unchanged parent
+PASS the key stayed active, but mission cancellation stopped the approved replacement request
+PASS grant inspections preserved the audit head
+PASS rebuilt and checked the native package from its extracted contents
+
+added 50 packages in 5s
+
+> webmcp-id@2.5.0 verify
+> npm run build && npm run typecheck && npm test && node dist/cli.js doctor && node dist/cli.js demo
+
+
+> webmcp-id@2.5.0 build
+> tsc
+
+
+> webmcp-id@2.5.0 typecheck
+> tsc --noEmit && tsc -p tests/tsconfig.json
+
+
+> webmcp-id@2.5.0 test
+> vitest run --dir tests
+
+
+ RUN  v4.1.2 /tmp/kya-release.Wc879UJv/restored
+
+
+ Test Files  3 passed (3)
+      Tests  66 passed (66)
+   Start at  06:04:44
+   Duration  39.86s (transform 1.21s, setup 0ms, import 2.14s, tests 50.02s, environment 1ms)
+
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+make[1]: Entering directory '/tmp/kya-release.Wc879UJv/restored'
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id
+Build completed successfully (42 jobs).
+npm run build
+
+> webmcp-id@2.5.0 build
+> tsc
+
+node scripts/interop.mjs
+PASS Node delegation, binary operation and approval verified by Lean
+PASS Lean delegation and approval accepted through the Node adapter
+make[1]: Leaving directory '/tmp/kya-release.Wc879UJv/restored'
+
+> webmcp-id@2.5.0 test:package
+> node scripts/package-check.mjs --retain
+
+PASS CLI help, versions, denial explanations, doctor diagnostics and profile compatibility
+{"archive":"webmcp-id-2.5.0.tgz","guide":"node","imports":["require","esm","typescript","legacy"],"doctor":{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"},"demo":{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}}
+webmcp-id-linux-x86_64.tar.gz: OK
+COMMIT: OK
+kya.bundle: OK
+webmcp-id-linux-x86_64.tar.gz: OK
+webmcp-id-2.5.0.tgz: OK
+PASS interrupted client installation left the destination free for a retry
+
+added 4 packages in 3s
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"wt0AWsXCnUGmPQzF-12I6lisbLefyifk2yR74hrUpXQ","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS both approved references matched their preapproval proposals
+PASS preparation rejected missing, mismatched and repeated IDs without publishing or changing the ledger
+PASS published preparation joined shuffled business keys to the exact ready batch
+PASS verified the earlier checkpoint and paged through the verified head
+PASS reservation lookup matched verified history and preserved the audit, allowance and live challenge
+PASS the saved submission map recovered the right bookings after the batch response was lost
+PASS published incident guide mapped each decision to its booking without displaying proof references
+PASS failed lookup identified its private directory and a fresh report preserved its own checkpoint
+PASS matched the allow receipt to the committed booking-101 record
+PASS found the booking-102 reservation with downstream outcome unknown
+PASS found no matching allow for booking-103 in the verified history
+PASS left both affected bookings paused without resubmitting or executing them
+PASS incomplete or invalid inspection inputs returned no data
+PASS two workers reserved USD 6.00 from one USD 7.00 parent with USD 1.00 left
+PASS retirement stopped the old approved request and the replacement shares the unchanged parent
+PASS the key stayed active, but mission cancellation stopped the approved replacement request
+PASS grant inspections preserved the audit head
+2.5.0
+2.5.0
+PASS repeat install preserved the existing kit
+2.5.0
+2.5.0
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+{"audit":{"checkpoint":"BtmOgKUYbq3aBkrDzMNSO8hxCiic-blWBHP-11o3i1c","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+{"status":"ready","lean":"4.37.0","profile":"webmcp-id/2","node":"24.22.3"}
+{"http":[200,403,403],"decisions":["allow","challenge","withdrawn"],"audit":"verified"}
+PASS README commands used the selected installation after moving it into place
+
+added 4 packages in 3s
+PASS installed the matching kit, ran both demos and recovery, and reinstalled the client offline
+PASS verified candidate at /workspace/Know-Your-Agent_KYA/.lake/release/candidates/2ec7f43f7aa4bc5e70e32571662e8fa9cc7049a4bc820b7af5e7cdcaf8ea27b5
+
+--- STDERR ---
+.lake/release/source/.build.5UBGG2rn/2ec7f43f7aa4bc5e70e32571662e8fa9cc7049a4bc820b7af5e7cdcaf8ea27b5/kya.bundle is okay
+
