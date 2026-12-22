@@ -1,0 +1,53 @@
+COMMAND: bash -ec npm ci --ignore-scripts --no-audit --no-fund && npm run verify
+EXIT_CODE: 1
+DURATION_MS: 172256
+HEAD_SHA: 401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981
+--- STDOUT ---
+
+added 50 packages in 6s
+
+> webmcp-id@2.1.0 verify
+> npm run build && npm run typecheck && npm test && node dist/cli.js doctor && node dist/cli.js demo
+
+
+> webmcp-id@2.1.0 build
+> tsc
+
+
+> webmcp-id@2.1.0 typecheck
+> tsc --noEmit && tsc -p tests/tsconfig.json
+
+
+> webmcp-id@2.1.0 test
+> vitest run --dir tests
+
+
+ RUN  v4.1.2 /workspace/Know-Your-Agent_KYA
+
+ ❯ tests/compat.test.ts (43 tests | 1 failed) 132438ms
+   × confirms real native allows and rejects a receipt from another proof for the same grant and operation 20834ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 61 passed (62)
+   Start at  03:27:40
+   Duration  134.80s (transform 1.26s, setup 0ms, import 2.06s, tests 132.80s, environment 4ms)
+
+
+--- STDERR ---
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/compat.test.ts > confirms real native allows and rejects a receipt from another proof for the same grant and operation
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/compat.test.ts:353:1
+    351| }, 20000);
+    352|
+    353| it('confirms real native allows and rejects a receipt from another pro…
+       | ^
+    354|   await usingReopenedGate(async gate => {
+    355|     const grant = await issueGrant(broker, { ...root, holder: worker.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+

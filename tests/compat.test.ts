@@ -237,6 +237,19 @@ async function usingReopenedGate(action: (gate: AgentGate, path: string) => Prom
   });
 }
 
+// Each comparison reuses the same public keys. Read each pin once from this test's ledger.
+function signingPins(gate: AgentGate) {
+  const pins = new Map([broker, worker, reviewer].map(key => {
+    const kid = keyId(key.identity);
+    return [kid, gate.keyStatus(kid).pin.identity] as const;
+  }));
+  return (kid: string) => {
+    const pin = pins.get(kid);
+    if (!pin) throw new Error('Unexpected signer');
+    return pin;
+  };
+}
+
 function expectAllowRefs(result: Decision, item: BatchItem) {
   expect(result.allowed).toBe(true);
   if (!result.allowed) throw new Error('Expected native allow');
@@ -362,7 +375,7 @@ it('confirms real native allows and rejects a receipt from another proof for the
     expectAllowRefs(firstDecision, first);
     expectAllowRefs(secondDecision, second);
     if (!firstDecision.allowed || !secondDecision.allowed) throw new Error('Expected two native allows');
-    const pins = (kid: string) => gate.keyStatus(kid).pin.identity;
+    const pins = signingPins(gate);
     expect(() => checkDecision(firstDecision, first.presentation, op, pins)).not.toThrow();
     expect(() => checkDecision(secondDecision, second.presentation, op, pins)).not.toThrow();
     const ordered = [{ id: first.id, decision: firstDecision }, { id: second.id, decision: secondDecision }];
@@ -397,7 +410,7 @@ it('confirms a real repeated-proof denial and rejects a duplicated allow under a
     const anchor = gate.audit();
     const results = gate.authorizeBatch([first, second]);
     expect(results.map(r => r.decision.reason)).toEqual(['allow', 'challenge']);
-    const pins = (kid: string) => gate.keyStatus(kid).pin.identity;
+    const pins = signingPins(gate);
     expect(() => checkBatch(results, [first, second], pins)).not.toThrow();
     const duplicated = [results[0], { id: second.id, decision: results[0].decision }];
     expect(() => checkBatch(duplicated, [first, second], pins)).toThrow();

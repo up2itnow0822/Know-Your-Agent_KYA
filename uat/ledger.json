@@ -483,6 +483,124 @@
         "REQ-011"
       ],
       "summary": "Rebuilt the native distribution from its extracted source and ran its packaged verification script through the 33-event recovery check."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-web-1797910197654.txt",
+      "evidence_sha256": "44d12be344c76630d60c63c4f07dadc1101fe257c0c788fa4589b7f0403f9b81",
+      "head_sha": "401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981",
+      "id": "UAT-02",
+      "journey": "web",
+      "outcome": "FAIL",
+      "recorded_at": 1797910226.3247695,
+      "req_ids": [
+        "REQ-007",
+        "REQ-009",
+        "REQ-012"
+      ],
+      "summary": "Concurrent native rebuilds slowed the receipt comparison case to 20.834 seconds. The test crossed its 20-second limit after repeatedly opening the same pins."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-1797910012861.txt",
+      "evidence_sha256": "1a831e37658c183482fe55a05c1c3ca4564096d7297c6aad7d5406f947a99f00",
+      "head_sha": "401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981",
+      "id": "UAT-01",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797910455.465118,
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Lean checked six theorems, known answers, ten native scenarios and the reservation demo."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-recovery-1797910093085.txt",
+      "evidence_sha256": "50833ec49b32bcf6b48005c85892cb42f64629370cdb22aaeb44e17a0c141484",
+      "head_sha": "401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981",
+      "id": "UAT-05",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797910455.8347828,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011",
+        "REQ-014"
+      ],
+      "summary": "Verified the native archive and both examples, restored 33 events and reconciled a discarded response against booking records."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-maximum-batch-1797910123612.txt",
+      "evidence_sha256": "b73cb3fb10acaf17e220e132d18b801b137b7f594eb3a7cbe54454a42ac6e69d",
+      "head_sha": "401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981",
+      "id": "UAT-06",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797910456.1289527,
+      "req_ids": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "The packaged binary allowed 64 distinct operations, refused the next as exhausted and verified 68 audit events."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-candidate-1797910441285.txt",
+      "evidence_sha256": "5b58eaa6dc706beec640737ca85f552e2925711a84bdbc593151af20baca1db0",
+      "head_sha": "401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981",
+      "id": "UAT-07",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797910456.4554145,
+      "req_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015"
+      ],
+      "summary": "Restored a clean SHA-256 bundle and checked both archives, the guide, recovery and an offline reinstall before retaining the kit."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-rebuild-1797910316237.txt",
+      "evidence_sha256": "4107a26d1696e22edb20186f9dd674835ac83bee1c1b0a8fad7dfec6aabe1261",
+      "head_sha": "401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981",
+      "id": "UAT-08",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797910456.9726813,
+      "req_ids": [
+        "REQ-008",
+        "REQ-011",
+        "REQ-014"
+      ],
+      "summary": "Rebuilt from the extracted native archive and repeated packaged verification through the lost-response drill."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-discovery-1797910013116.txt",
+      "evidence_sha256": "422ae6d27cd91a48ed9e64c8c9d50f565652421048465c29ab30dc6333d0e5be",
+      "head_sha": "401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981",
+      "id": "UAT-10",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797910457.3499923,
+      "req_ids": [
+        "REQ-015"
+      ],
+      "summary": "During a concurrent candidate build both discovery modes found exactly two tracked suites, with 62 client tests passing once."
     }
   ],
   "created_at": 1797303310.7103016,

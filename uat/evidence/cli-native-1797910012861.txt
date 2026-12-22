@@ -1,0 +1,36 @@
+COMMAND: make check
+EXIT_CODE: 0
+DURATION_MS: 10470
+HEAD_SHA: 401dee33e02e45cb527b8e7c26830efbc39ea4d726bfe188bbb3958df97fe981
+--- STDOUT ---
+lake -R -K leanlib="$(lean --print-prefix)/lib" build agent-id acceptance
+Build completed successfully (44 jobs).
+lake -R -K leanlib="$(lean --print-prefix)/lib" env lean Proofs.lean > .lake/build/proofs.txt
+cat .lake/build/proofs.txt
+'AgentId.debit_preserves_limits' depends on axioms: [propext]
+'AgentId.last_call_consumes_allowance' depends on axioms: [propext]
+'AgentId.handoff_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_permission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.handoff_preserves_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgentId.no_extra_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+! grep -F sorryAx .lake/build/proofs.txt
+.lake/build/bin/acceptance
+PASS known answers for Ed25519, SHA-256, base64url and the profile operation
+PASS enrollment
+PASS delegation
+PASS intent and approval
+PASS policy
+PASS shared parent allowance
+PASS expiry
+PASS six independent transactions
+PASS audit and recovery
+PASS batch boundaries and order
+PASS archived checkpoint continuity
+{"audit":{"checkpoint":"8qH1EniiaVVo93TWt661SiGRtU_jm3DwfigQwByWFYs","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+.lake/build/bin/agent-id doctor
+{"lean":"4.37.0","profile":"webmcp-id/2","status":"ready"}
+.lake/build/bin/agent-id demo
+{"audit":{"checkpoint":"4oftE_0kFgRM0kAUxcbaOaMT1x9TvBVQrHxJ-d0fezY","count":11},"decisions":["approval","allow","challenge","exhausted","withdrawn"],"status":"pass"}
+
+--- STDERR ---
+
