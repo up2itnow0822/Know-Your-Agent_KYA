@@ -33,9 +33,9 @@ expect() {
 expect 0 "$bin" --help
 grep -Fq 'Usage: agent-id COMMAND [ARGS]' stdout
 expect 0 "$bin" --version
-printf '2.1.0\n' | cmp -s - stdout
+printf '2.2.0\n' | cmp -s - stdout
 for command in doctor demo explain keygen public document init policy enroll status issue delegate \
-  challenge present review approve authorize batch withdraw history audit audit-from; do
+  challenge present preview review approve authorize batch withdraw history audit audit-from; do
   expect 0 "$bin" "$command" --help
   grep -Fq "Usage: agent-id $command" stdout
   grep -Fq 'Standard input:' stdout
@@ -71,7 +71,7 @@ cp "$cli" standalone.cjs
 expect 0 node standalone.cjs --help
 grep -Fq 'Usage: webmcp-id doctor | demo' stdout
 expect 0 node standalone.cjs --version
-printf '2.1.0\n' | cmp -s - stdout
+printf '2.2.0\n' | cmp -s - stdout
 expect 2 node standalone.cjs doctor
 grep -Fq 'Cannot load the client' stderr
 
@@ -89,7 +89,7 @@ chmod +x "$WEBMCP_AGENT_ID"
 expect 0 node "$cli" --help
 grep -Fq 'Usage: webmcp-id doctor | demo' stdout
 expect 0 node "$cli" --version
-printf '2.1.0\n' | cmp -s - stdout
+printf '2.2.0\n' | cmp -s - stdout
 for command in doctor demo; do
   expect 0 node "$cli" "$command" --help
   grep -Fq "Usage: webmcp-id $command" stdout

@@ -1,0 +1,11 @@
+COMMAND: bash scripts/check-maximum-batch.sh
+EXIT_CODE: 0
+DURATION_MS: 16338
+HEAD_SHA: b7df960d5d22392d4247ffdbd23b7164bfe1febb0c6d40770f9f1483ae0378c2
+--- STDOUT ---
+webmcp-id-linux-x86_64.tar.gz: OK
+PASS 64 distinct signed operations, 64 ordered independent allows, 64 unique receipt IDs
+PASS exhaustion on request 65, earlier checkpoint verified, 68 ordered audit events
+
+--- STDERR ---
+

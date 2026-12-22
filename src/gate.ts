@@ -1,17 +1,28 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import { checkBatch, checkDecision, checkSignatures } from './confirmation.js';
+import { checkBatch, checkDecision, checkPreview, checkSignatures } from './confirmation.js';
 import { z } from 'zod';
 import { describe } from './operations.js';
 import {
-  did, hash, id, identity, integer, operation, policy, presentation, role, time,
+  amount, did, hash, id, identity, integer, operation, policy, presentation, role, time,
   type Identity, type Operation, type Policy, type Role,
 } from './profile.js';
 
 const actor = z.object({
   authority: did, principal: id, mission: id, agent: did, keyId: hash, grantRefs: z.array(hash).min(1).max(4),
   operation: hash, proofExpiresAt: time, approver: did.optional(),
+}).strict();
+const nonnegativeInteger = z.number().nonnegative().int().safe();
+const previewBalance = z.object({
+  grantRef: hash, holder: did, callsRemaining: nonnegativeInteger.max(1000000),
+  callsShortfall: z.union([z.literal(0), z.literal(1)]),
+  budget: z.object({
+    currency: amount.shape.currency, remainingMinor: nonnegativeInteger, shortfallMinor: nonnegativeInteger,
+  }).strict().optional(),
+}).strict();
+const preview = z.object({
+  observedAt: time, proofRef: hash, actor, balances: z.array(previewBalance).min(1).max(4),
 }).strict();
 const receipt = z.object({
   event: z.object({
@@ -39,6 +50,8 @@ export type BatchResult = z.infer<typeof batchResult>;
 export type Decision = z.infer<typeof decision>;
 export type Receipt = z.infer<typeof receipt>;
 export type Actor = z.infer<typeof actor>;
+export type Preview = z.infer<typeof preview>;
+export type PreviewBalance = z.infer<typeof previewBalance>;
 export type Withdrawal = 'retire' | 'disable' | 'revoke' | 'cancel' | 'disablePrincipal';
 
 class Unavailable extends Error {}
@@ -78,6 +91,9 @@ function invoke(binary: string, args: string[], request?: unknown): unknown {
 
 function response(command: string, code: number | null, stdout: string): unknown {
   const denial = command === 'authorize' && code === 1;
+  if (command === 'preview' && code === 2) {
+    throw new Unavailable('Preview unavailable. Check the operation, challenge, current policy and ledger.');
+  }
   if (code !== 0 && !denial) throw new Unavailable('Native gate command failed. Run agent-id doctor directly.');
   let output;
   try { output = JSON.parse(stdout); } catch { throw new Unavailable(invalidResponse); }
@@ -137,6 +153,20 @@ export class AgentGate {
     this.#publicKeys.set(kid, pin);
     return pin;
   };
+
+  /** Observe remaining balances for a proposal before approval or authorization. */
+  preview(input: unknown, op: Operation): Preview {
+    const request = presentation.parse(input);
+    if (request.approval !== undefined) throw new Error('Preview requires a presentation without approval.');
+    const output = this.#command('preview', { presentation: request, operation: encodeOperation(op) });
+    try {
+      const result = preview.parse(output);
+      checkPreview(result, request, op, this.#resolvePin);
+      return result;
+    } catch {
+      throw new Unavailable(invalidResponse);
+    }
+  }
 
   review(input: unknown, op: Operation): Actor {
     const inferred = describe(op).hash;

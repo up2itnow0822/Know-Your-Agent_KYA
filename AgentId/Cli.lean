@@ -3,7 +3,7 @@ import Lean
 open Lean
 namespace AgentId.Cli
 
-def version : String := "2.1.0"
+def version : String := "2.2.0"
 
 structure Command where
   name : String
@@ -49,6 +49,9 @@ private def commands : List Command :=
       stdin := "{chain,nonce,operation}. List grants from root to leaf." }
   , { name := "review", operands := ["DB"], summary := "Verify context for a reviewer without consuming authority."
       stdin := "{presentation,operation}." }
+  , { name := "preview", operands := ["DB"], summary :=
+      "Show verified context and current allowance shortfalls. This does not authorize or reserve."
+      stdin := "{presentation,operation}. Use a proposal without an approval." }
   , { name := "approve", operands := ["KEY", "DID"], summary := "Sign the approval and return the updated presentation."
       stdin := "{presentation,operation}." }
   , { name := "authorize", operands := ["DB"], summary :=

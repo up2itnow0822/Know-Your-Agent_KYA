@@ -70,6 +70,14 @@ A presentation has `chain` (an array of compact grants), `proof` (the compact in
 
 The signing helpers construct evidence. Only the resource gate verifies the entire chain against current state. `review` returns context for a reviewer without checking the final approval or consuming authority. `proofExpiresAt` gives an upper bound for that proof. The challenge or a pin may expire sooner. Only a fresh, successful authorization permits the operation.
 
+### Preview before approval
+
+`preview` takes the same operation and presentation as `review`, with `approval` omitted. Use it only inside a trusted receiving service. It verifies the signatures, grant chain, operation, policy, challenge and withdrawals. A statically inadmissible charge or an ineligible request produces no balances. For an eligible request it reports even a depleted allowance, so the reviewer can identify which grant is short. Existing `review` and `authorize` behavior is unchanged.
+
+The snapshot contains `observedAt` in Unix seconds, the invocation digest `proofRef`, `actor` and an ordered `balances` row for each grant in the submitted chain. A row contains `grantRef`, the `holder` DID, `callsRemaining` and `callsShortfall` (one when out of calls, otherwise zero). A funded row includes `budget` with `currency`, `remainingMinor` and `shortfallMinor` for this specific action. An omitted budget confers no spending authority. A funded row can have zero remaining. Each grant independently constrains the same operation. Never add rows together.
+
+The snapshot contains no approval, permission or receipt. It preserves unexpired challenges, live grant usage and all event history. Normal clock checks still apply. Expiry cleanup may remove expired challenge and usage records from the ledger. The service must match the displayed business record to its trusted route, price, recipient and operation. A reviewer can request a change or decline without signing. A change requires a fresh operation proof. Always call `authorize` at execution because another worker can spend capacity immediately.
+
 ## Transaction boundary
 
 Verification runs synchronously under SQLite BEGIN IMMEDIATE. The gate reads current policy, checks time, pins, signatures, handoffs, local rules, nonce, cancellations and remaining quota. A decision can consume its nonce only once. A successful decision increments the call count and cumulative charge for every link and records an allow receipt before committing. A denial does not debit quotas or consume the nonce. Missing or unusable state cannot return an allow.
@@ -88,9 +96,10 @@ Retain checkpoints in a separate protected system. The hash chain by itself cann
 
 ## Scope of the Lean proofs
 
-`AgentId/Model.lean` proves properties of two pure functions.
+`AgentId/Model.lean` proves properties of three pure functions.
 
 * A successful `debit` increments usage by the specified amounts within both limits. After consuming the last call, a further debit under that call cap fails.
+* For the same limits, usage and charge, `capacity` reports zero call and monetary shortfalls exactly when `debit` succeeds. After a successful debit, adding one call and the charge back to the remaining allowances recovers their earlier values.
 * A successful `narrower` check ties the child issuer to the parent holder and preserves tenant, audience, principal and mission. The child's call limit and time window fit within the parent's and depth decreases. Every child permission belonged to the parent. Any child budget has the parent's currency and stays within its amount.
 
 These theorems concern the individual transitions under their stated hypotheses. They do not prove the entire authorization or persistence process. The parser, cryptography, native bindings, database, clock, caller identity and downstream execution remain outside those theorems.
