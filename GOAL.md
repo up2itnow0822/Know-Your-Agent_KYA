@@ -29,11 +29,11 @@ The exercises use disposable local identities, a private ledger and the packaged
 
 ### v2.1.0 · verifiable decisions and recovery (local evaluation)
 
-- [ ] Return each native decision in a mixed Node batch and verify every allow against the submitted request. Prove with the SDK suite and an audit of the same ledger.
-- [ ] Explain setup failures and all refusal reasons without reading a request. Check help, usage, version and diagnostics on both installed CLIs.
-- [ ] Reconcile a discarded response against a protected checkpoint and an independent business record in the packaged recovery drill.
-- [ ] Install both archives for the same revision. Check the build artifact, source bundle and actual installed commands.
-- [ ] Run the candidate build alongside ordinary test discovery and confirm that only the intended tests run.
+- [x] Return each native decision in a mixed Node batch and verify every allow against the submitted request. UAT-02 verified ordered receipts and 62 client tests on `762de540c5f0`.
+- [x] Explain setup failures and all refusal reasons without reading a request. UAT-04 checked help, usage and version on both CLIs, all 12 native denial explanations and the Node setup diagnostics.
+- [x] Reconcile a discarded response against a protected checkpoint and an independent business record. The packaged UAT-05 drill confirmed an earlier booking and paused both affected requests.
+- [x] Install both archives for the same revision. UAT-07 restored the bundle and verified the kit. UAT-09 installed both packages in an empty home, ran the demos and recovery, and reinstalled the client offline.
+- [x] Run the candidate build alongside ordinary test discovery. UAT-10 found two tracked suites in both discovery modes. All 62 tests passed once.
 - [ ] Obtain independent release assessment evidence, address any findings and pass all six Anvil gates.
 
 ### v2.0.0 · local evaluation
@@ -68,3 +68,5 @@ The first build produced no downloadable artifacts and the recovery exercise dis
 - 2026-12-15 — Included the release check in the native package and added an eighth test to rebuild from the extracted archive.
 - 2026-12-15 — Restored the downloaded [Linux build](https://github.com/up2itnow0822/Know-Your-Agent_KYA/actions/runs/49454551108) and verified both packages. Repeated all eight journeys offline on `1f4f4ae5475d` after fixing the batch test timing. Release assessment remains open.
 - 2026-12-15 — Traced the Daybreak resolution failure to the SHA-256 object format. GitHub resolved `2177927f4f2e` through its API and Git protocol, a SHA-1 client failed with `mismatched algorithms` and Codex Security CLI 0.13.0 recorded the full revision in an offline dry run and mock scan. Bill chose to run the real local scan himself. Next is triage of its findings.
+- 2026-12-22 — Reviewed the proposed changes and implementation with separate models. Added receipt correlation, duplicate and out-of-order checks, installed guidance and a lost-response drill. A receipt comparison timed out during simultaneous builds. Reusing the actual enrolled public pins within each fixture resolved the failure without extending the limit.
+- 2026-12-22 — Anvil passed all ten local journeys covering 15 requirements on `762de540c5f0`. The complete kit and a separate rebuild from the Linux archive both passed. Independent release assessment remains open.

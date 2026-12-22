@@ -601,6 +601,174 @@
         "REQ-015"
       ],
       "summary": "During a concurrent candidate build both discovery modes found exactly two tracked suites, with 62 client tests passing once."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-1797910678384.txt",
+      "evidence_sha256": "4f64862b51214e522152498f10c904a87bc9681e4874e17fc7d570fee5796726",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-01",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797911160.3544965,
+      "req_ids": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "Lean checked six theorems, known answers, ten native scenarios and the reservation demo."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-web-1797910894785.txt",
+      "evidence_sha256": "65bf5488533d25532acf430380e969bd57d22c10dc27f527942b40a4849f891f",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-02",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797911160.8335478,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-009",
+        "REQ-010",
+        "REQ-012"
+      ],
+      "summary": "62 client tests passed, including ordered mixed signer results, independent confirmation and receipt substitution. The HTTP demo returned 200, 403 and 403."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-interop-1797910918698.txt",
+      "evidence_sha256": "832c7185d39b4890609e6cc0c5ea144a3c324d375c41cd12b52b846ba065a941",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-03",
+      "journey": "interop",
+      "outcome": "PASS",
+      "recorded_at": 1797911161.2373476,
+      "req_ids": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-009"
+      ],
+      "summary": "Lean and Node each prepared a delegated operation with binary bytes and separate approval. The other implementation verified it."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-package-1797910995324.txt",
+      "evidence_sha256": "b5bd03836f027099e457a31f4072dbc13d5c1b624993d5c934af304801f7496f",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-04",
+      "journey": "package",
+      "outcome": "PASS",
+      "recorded_at": 1797911161.7128756,
+      "req_ids": [
+        "REQ-007",
+        "REQ-013"
+      ],
+      "summary": "Installed the packed client, compiled a typed consumer and ran the guide and CLI. Checked metadata, setup errors, 12 denials and profile agreement."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-recovery-1797910776266.txt",
+      "evidence_sha256": "2f7ffd14f22e2f444a8c1fe4c8c15b1f78ca0590bc096bb2310535436cc4a1ce",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-05",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797911162.1972754,
+      "req_ids": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011",
+        "REQ-014"
+      ],
+      "summary": "Verified the native archive and both examples, restored 33 events and reconciled a discarded response against booking records."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-maximum-batch-1797910807558.txt",
+      "evidence_sha256": "bec807abb09ec702f1bfb6d1b1c890a75db8e726bcd4c55990494fd825540008",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-06",
+      "journey": "native",
+      "outcome": "PASS",
+      "recorded_at": 1797911162.576312,
+      "req_ids": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-011"
+      ],
+      "summary": "The packaged binary allowed 64 distinct operations, refused the next as exhausted and verified 68 audit events."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-candidate-1797911125112.txt",
+      "evidence_sha256": "650ee16e2a4fae926e8bcf63908394a7b9d957ba965ad3e3733af2b67a179407",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-07",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797911162.9339783,
+      "req_ids": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015"
+      ],
+      "summary": "Restored a clean SHA-256 bundle and checked both archives, the guide, recovery and an offline reinstall before retaining the kit."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-native-rebuild-1797911133485.txt",
+      "evidence_sha256": "0ee31488ef3898ff0822bfa7f4042bf446c9264648adb16d0db5ee09b2df6edb",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-08",
+      "journey": "recovery",
+      "outcome": "PASS",
+      "recorded_at": 1797911163.2919376,
+      "req_ids": [
+        "REQ-008",
+        "REQ-011",
+        "REQ-014"
+      ],
+      "summary": "Rebuilt from the extracted native archive and repeated packaged verification through the lost-response drill."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-installation-1797911156770.txt",
+      "evidence_sha256": "1e53681803fa2697508c77e40e3fc5cd2509691caf2da2c43599defbfe094b59",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-09",
+      "journey": "package",
+      "outcome": "PASS",
+      "recorded_at": 1797911163.6685033,
+      "req_ids": [
+        "REQ-007",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015"
+      ],
+      "summary": "Ran the published installation in an empty home, checked the matching versions, exercised both demos and reconciliation, and ran doctor after an offline reinstall."
+    },
+    {
+      "evidence_path": "uat/evidence/cli-discovery-1797910629140.txt",
+      "evidence_sha256": "9a3a719befa94165b1d7b0a2a967f6b3a0b49ac1a962c03ee420fc141d05a28b",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "id": "UAT-10",
+      "journey": "web",
+      "outcome": "PASS",
+      "recorded_at": 1797911164.0366035,
+      "req_ids": [
+        "REQ-015"
+      ],
+      "summary": "During a concurrent candidate build both discovery modes found exactly two tracked suites, with 62 client tests passing once."
     }
   ],
   "created_at": 1797303310.7103016,
@@ -616,6 +784,12 @@
       "description": "Prepare the 65 distinct signed requests with four workers to stay within the 60-second challenge lifetime under x86-64 emulation. Preserve ordered decision processing and real time checks.",
       "head_sha": "1f4f4ae5475d2a0d2601e29d11c17401a68122eaa28ecb9cf2edb3faa2dd1d2f",
       "recorded_at": 1797304988.209879
+    },
+    {
+      "check_id": "UAT-02",
+      "description": "Read each enrolled public pin once per receipt-comparison fixture. Kept the 20-second limit and all verification assertions.",
+      "head_sha": "762de540c5f025852a1fb01dab26efd2b7bc223ec514933ec7c7164e888ca08e",
+      "recorded_at": 1797910486.4124913
     }
   ],
   "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
@@ -626,7 +800,7 @@
     "package",
     "recovery"
   ],
-  "last_fix_at": 1797304988.209879,
+  "last_fix_at": 1797910486.4124913,
   "schema": "anvil.uat.v1",
-  "title": "Know Your Agent (KYA) 2.0.0"
+  "title": "Know Your Agent (KYA)"
 }
