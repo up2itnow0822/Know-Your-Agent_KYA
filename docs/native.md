@@ -141,6 +141,12 @@ jq -e --slurpfile before before-signing.json \
 cmp before-signing-head.json after-signing-head.json
 printf '%s\n' 'Approval signed. Grant balances and the audit head are unchanged.'
 jq -s '{presentation:.[0], operation:.[1]}' approved.json operation.json > request.json
+# Extract the submitted proof reference privately, even after approval.
+jq '[. + {id:"invoice-line"}]' request.json |
+  "$bin" references > references.json
+jq -e --slurpfile preview preview.json \
+  '. == [{id:"invoice-line",proofRef:$preview[0].proofRef}]' references.json >/dev/null
+printf '%s\n' 'The approved invocation matches the reference saved at preview.'
 submit 'With signed approval' request.json result.json 0 allow
 
 # The same request cannot consume another call.
@@ -195,6 +201,7 @@ Invoke the executable directly with a trusted argument list. Fix the executable,
 | `preview DB` | `{presentation,operation}` with no attached approval | `{observedAt,proofRef,actor,balances}` with the invocation digest, verified context and remaining allowance for every grant in root-to-leaf order |
 | `approve KEY DID` | `{presentation,operation}` | Presentation with a signed `approval` |
 | `authorize DB` | `{presentation,operation}` | Decision with `allowed` and `reason`. Committed decisions have a `receipt` with a unique `event.id`. An allow also includes `actor`. An unavailable ledger can return a refusal without a receipt. |
+| `references` | Ready batch array, including any approvals. Use distinct IDs and distinct invocation proofs | Ordered `{id,proofRef}` array for private correlation. No ledger access or permission. See [preparation](reconciliation.md#save-the-map-before-submitting-a-batch) |
 | `batch DB` | Array of 1–64 objects `{id,presentation,operation}` | Ordered array of `{id,decision}`. Read each decision separately |
 | `withdraw DB` | `{kind,value}` | Records a permanent stop in this ledger |
 | `history DB` | `{"after":0,"limit":100}` | Array of receipts after the given sequence number, capped at 1,000 per page |
@@ -203,6 +210,8 @@ Invoke the executable directly with a trusted argument list. Fix the executable,
 | `audit-from DB` | Previous audit result `{count,checkpoint}` | Verifies the full chain and the earlier head at that count, then returns the current `{count,checkpoint}` |
 
 ### Independent decisions in one process
+
+When preparing for lost responses, run `references` first on the exact saved batch. This command decodes the batch and the compact invocation shape. It accepts an attached approval. It checks neither signatures nor the relationship between any proof, operation or business key. Keep the results private. Follow the [pre-submission procedure](reconciliation.md#save-the-map-before-submitting-a-batch) to save the mapping before sending the batch. A repeated proof is ambiguous for correlation, even with different IDs. The separate `batch` command retains its normal independent decision behavior for those requests.
 
 Use `batch` to avoid launching a separate executable for every operation. Supply 1–64 items within the same 2 MiB total input limit. Assign a distinct short identifier to each item and retain the mapping to its exact operation. Duplicate IDs or malformed input schemas reject the entire input before debits with exit status 2. Each well-formed item goes through the same authorization checks as a single request.
 

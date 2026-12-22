@@ -1,5 +1,6 @@
 import AgentId.Ledger
 import AgentId.Issue
+import AgentId.Batch
 
 open Lean
 namespace AgentId
@@ -272,12 +273,6 @@ def authorize (path : String) (req : Presentation) (op : Operation) : IO Decisio
   try transaction path (fun c => decide c req op)
   catch _ => return { allowed := false, reason := "unavailable" }
 
-structure Request where
-  id : String
-  presentation : Presentation
-  operation : Operation
-  deriving FromJson, ToJson
-
 structure Result where
   id : String
   decision : Decision
@@ -286,10 +281,7 @@ structure Result where
 /-- Validate the complete envelope before any debits. Use the single-call gate per
 item so each decision gets a fresh policy, time, cancellation check and commit. -/
 def authorizeBatch (path : String) (items : Array Request) : IO (Array Result) := do
-  unless 0 < items.size && items.size ≤ 64 do throw (IO.userError "invalid batch size")
-  let ids := items.toList.map (·.id)
-  unless ids.all shortId && ids.eraseDups.length == ids.length do
-    throw (IO.userError "invalid batch ids")
+  asIO (checkBatch items)
   items.mapM fun item => do
     let decision ← authorize path item.presentation item.operation
     return ⟨item.id, decision⟩

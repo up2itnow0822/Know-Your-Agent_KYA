@@ -63,6 +63,12 @@ failed=0
 for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
 test "$failed" = 0
 jq -s . item-{1..64}.json > batch.json
+./agent-id references < batch.json > references.json
+jq -e --slurpfile batch batch.json '
+  length==64 and map(.id)==($batch[0]|map(.id)) and
+  (map(.proofRef)|unique|length)==64 and
+  all(.[]; keys==["id","proofRef"] and (.proofRef|test("^[A-Za-z0-9_-]{43}$")))' references.json >/dev/null
+./agent-id audit "$db" | cmp - initial.json
 ./agent-id batch "$db" < batch.json > decisions.json
 jq -e --slurpfile expected batch.json '
   length==64 and map(.id)==($expected[0]|map(.id)) and
@@ -70,6 +76,9 @@ jq -e --slurpfile expected batch.json '
   (map(.decision.actor.operation)|unique|length)==64 and
   (map(.decision.receipt.event.id)|unique|length)==64' decisions.json >/dev/null
 echo 'PASS 64 distinct signed operations, 64 ordered independent allows, 64 unique receipt IDs'
+jq -e --slurpfile refs references.json '
+  map({id,proofRef:.decision.receipt.event.refs[0]})==$refs[0]' decisions.json >/dev/null
+echo 'PASS 64 pre-submission references matched all 64 allow receipts in order'
 
 jq 'del(.id)' item-65.json > next.json
 code=0
@@ -89,3 +98,17 @@ jq -e --slurpfile results decisions.json '
     (.event|keys)==["atTime","id","kind","policy","previous","reason","refs","seq"] and
     all(.event.refs[]; test("^[A-Za-z0-9_-]{43}$")))' receipts.json >/dev/null
 echo 'PASS exhaustion on request 65, earlier checkpoint verified, 68 ordered audit events'
+
+# Failure is all-or-nothing, including a bad entry after a valid prefix.
+reject_map() {
+  local status=0
+  ./agent-id references > unexpected.json 2> diagnostic || status=$?
+  [[ $status == 2 && ! -s unexpected.json && -s diagnostic ]]
+}
+jq -s . item-{1..65}.json | reject_map
+jq '.[63].presentation.proof = "invalid"' batch.json | reject_map
+jq '.[63].id = .[0].id' batch.json | reject_map
+jq '.[63].presentation.proof = .[0].presentation.proof' batch.json | reject_map
+jq '.[63].extra = 1' batch.json | reject_map
+./agent-id audit "$db" | cmp - final.json
+echo 'PASS oversized, malformed and ambiguous inputs produced no partial reference list'

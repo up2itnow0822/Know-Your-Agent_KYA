@@ -24,6 +24,7 @@ The CLI and adapter operate on the same native ledger. Changing the client alone
 | Use the existing ledger | Pass the existing path to subsequent commands | `new AgentGate(path)` with an absolute path |
 | Send body bytes | Unpadded base64url | `Uint8Array` |
 | Decide one operation | `authorize DB` | `gate.authorize(presentation, operation)` |
+| Save references for a prepared batch | [`references`](reconciliation.md#save-the-map-before-submitting-a-batch) with the exact native batch on stdin | Use the local CLI with the native JSON representation, including base64url body bytes |
 | Decide an ordered group | `batch DB` | `gate.authorizeBatch(items)` |
 | Verify the current head | `audit DB [CHECKPOINT]` | `gate.audit(expected)` with optional terminal hash |
 | Require continuity from a previous checkpoint | `audit-from DB` with saved JSON on stdin | `gate.auditFrom(anchor)` with the saved count and hash |

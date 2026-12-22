@@ -1,4 +1,4 @@
-import AgentId.Model
+import AgentId.Batch
 
 -- Report the kernel assumptions of the pure authorization and accounting theorems.
 #print axioms AgentId.capacity_matches_debit
@@ -10,3 +10,4 @@ import AgentId.Model
 #print axioms AgentId.no_extra_permission
 #print axioms AgentId.handoff_preserves_context
 #print axioms AgentId.no_extra_budget
+#print axioms AgentId.batch_references_preserve_ids

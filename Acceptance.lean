@@ -404,6 +404,57 @@ def batchJourney (f : Fixture) : IO Unit := do
   check (results.map (·.decision.allowed) == #[true, false, false]) "batch permissions"
   expect (← authorize f.path req operation) "challenge"
 
+def batchReferencesJourney (f : Fixture) : IO Unit := do
+  let proposal ← prepare f
+  let first : Request := ⟨"first", ← approve f.reviewer proposal operation, operation⟩
+  let remainder := { operation with charge? := some (usd 200) }
+  let second : Request := ⟨"second", ← signedRequest f remainder, remainder⟩
+  let anchor : Checkpoint ← asIO (strict (← audit f.path))
+  let limits := (← inspectGrants f.path f.chain).grants
+
+  let firstRef := sha proposal.proof
+  let secondRef := sha second.presentation.proof
+  let expectedFirst : Array RequestReference := #[⟨first.id, firstRef⟩]
+  let beforeApproval ← asIO (batchReferences #[{ first with presentation := proposal }])
+  let afterApproval ← asIO (batchReferences #[first])
+  check (beforeApproval == expectedFirst && afterApproval == expectedFirst) "approval changed the reference"
+
+  let items := #[second, first]
+  let refs ← asIO (batchReferences items)
+  check (toJson refs == Json.arr #[
+    Json.mkObj [("id", toJson second.id), ("proofRef", toJson secondRef)],
+    Json.mkObj [("id", toJson first.id), ("proofRef", toJson firstRef)]]) "reference fields and order"
+
+  let firstProof ← asIO (unpack Invocation proposal.proof)
+  let secondProof ← asIO (unpack Invocation second.presentation.proof)
+  let unrelated := firstProof.input ++ "." ++ secondProof.signature
+  let structural : Request := { first with presentation := { proposal with proof := unrelated } }
+  check ((← asIO (batchReferences #[structural])) == #[⟨first.id, sha unrelated⟩])
+    "reference extraction required a valid signature"
+  let malformed : Request := { second with presentation := { second.presentation with proof := "bad" } }
+  let wrongKind := { malformed with presentation := { second.presentation with proof := f.chain.head! } }
+  for invalid in [#[], #[first, { second with id := "bad id" }], #[first, { second with id := first.id }],
+                  #[first, { first with id := second.id }], #[first, malformed], #[first, wrongKind]] do
+    refuses (asIO (batchReferences invalid))
+
+  let proofRefs := refs.map (·.proofRef)
+  let pending ← reservations f.path anchor proofRefs
+  check (toJson pending.head == toJson anchor && pending.results ==
+    #[.noMatchingAllow secondRef, .noMatchingAllow firstRef]) "reference extraction recorded a decision"
+  check ((← inspectGrants f.path f.chain).grants == limits) "reference extraction changed allowances"
+
+  let #[secondResult, firstResult] ← authorizeBatch f.path items
+    | throw (IO.userError "expected two batch decisions")
+  expect secondResult.decision "allow"
+  expect firstResult.decision "allow"
+  check (secondResult.id == second.id && firstResult.id == first.id) "batch decision order"
+  let (some secondReceipt, some firstReceipt) := (secondResult.decision.receipt?, firstResult.decision.receipt?)
+    | throw (IO.userError "missing batch receipt")
+  let report ← reservations f.path anchor proofRefs
+  check (report.results == #[.matchingAllow secondRef secondReceipt.event.id secondReceipt.event.seq,
+    .matchingAllow firstRef firstReceipt.event.id firstReceipt.event.seq] && report.head.count == anchor.count + 2 &&
+    report.head.checkpoint == firstReceipt.hash) "saved references did not match submitted reservations"
+
 def continuityJourney (f : Fixture) : IO Unit := do
   let anchor : Checkpoint ← asIO (strict (← audit f.path))
   expect (← authorize f.path (← signedRequest f) operation) "allow"
@@ -431,7 +482,8 @@ def main : IO Unit := do
     ("grant inspection balances", inspectionBalancesJourney), ("grant inspection withdrawals", inspectionStopsJourney),
     ("successful replacement and shared debit", replacementJourney), ("expiry", expiryJourney),
     ("six independent transactions", race), ("audit and recovery", auditJourney),
-    ("batch boundaries and order", batchJourney), ("archived checkpoint continuity", continuityJourney),
+    ("batch boundaries and order", batchJourney), ("pre-submission references", batchReferencesJourney),
+    ("archived checkpoint continuity", continuityJourney),
     ("verified reservation lookup", reservationJourney)]
   for (name, run) in journeys do
     usingFixture run

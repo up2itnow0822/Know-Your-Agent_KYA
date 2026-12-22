@@ -94,6 +94,12 @@ The CLI can accept an array of 1–64 independent requests in a single `batch` c
 
 Grant identity for revocation and accounting is the SHA-256 reference of the entire signed grant. A second root issuance creates an independent allowance. Mission withdrawal is shared by all roots carrying that mission ID in this database. Issuers must generate distinct opaque mission identifiers and preserve root issuance idempotency.
 
+### Capture references before submission
+
+`references` reads the same 1–64 item array as `batch`. It checks the item schemas, distinct short IDs and invocation encoding using the native compact decoder. The decoder checks the header, payload and signature length. It does not authenticate the invocation. Extraction does not evaluate grants, check an approval, validate the supplied operation against the proof or access the ledger.
+
+On success each item produces only `{id,proofRef}` in input order. The digest covers the exact compact invocation, including its two periods, with the same encoding as the first allow receipt reference. Adding approval leaves that digest unchanged. Repeated proof references make recovery ambiguous. Extraction fails on them or on a decoding error with exit 2 and no result. This extra rule applies only to extraction. A `batch` can still include repeated presentations under different IDs and decide each one independently.
+
 ## Storage and receipts
 
 Lean uses one strict SQLite table, `agentid_ledger`, with keys, values and optional expiry. The `agentid_expiry` index covers expiring rows. It stores the policy, a random revision, high-water clock, key pins, DID roles, withdrawals, challenges, usage and event history. Each transaction reloads the policy. Updating it changes the revision, invalidating outstanding challenges. A revision change alone does not withdraw existing grants.
@@ -111,5 +117,7 @@ Retain checkpoints in a separate protected system. The hash chain by itself cann
 * A successful `debit` increments usage by the specified amounts within both limits. After consuming the last call, a further debit under that call cap fails.
 * For the same limits, usage and charge, `capacity` reports zero call and monetary shortfalls exactly when `debit` succeeds. After a successful debit, adding one call and the charge back to the remaining allowances recovers their earlier values.
 * A successful `narrower` check ties the child issuer to the parent holder and preserves tenant, audience, principal and mission. The child's call limit and time window fit within the parent's and depth decreases. Every child permission belonged to the parent. Any child budget has the parent's currency and stays within its amount.
+
+`AgentId/Batch.lean` proves that projecting the IDs from a successful `batchReferences` result gives exactly the input ID sequence. That theorem covers order and cardinality. Tests compare the extracted references with preview results and actual allow receipts.
 
 These theorems concern the individual transitions under their stated hypotheses. They do not prove the entire authorization or persistence process. The parser, cryptography, native bindings, database, clock, caller identity and downstream execution remain outside those theorems.

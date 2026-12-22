@@ -1,6 +1,6 @@
 # Know Your Agent release verification
 
-KYA 2.4.0 is for local evaluation. Its [acceptance contract](SPEC.md) adds verified reservation lookup, a business reconciliation exercise and labeled decisions to the first 21 requirements. Check the [Anvil acceptance log](uat/UAT-LOG.md) for the tested revision. Release clearance remains open pending an independent security assessment.
+KYA 2.5.0 is for local evaluation. Its [acceptance contract](SPEC.md) adds pre-submission reference extraction, rejection of ambiguous recovery maps and an approved batch exercise to the first 24 requirements. Check the [Anvil acceptance log](uat/UAT-LOG.md) for the tested revision. Release clearance remains open pending an independent security assessment.
 
 ## Source continuity
 
@@ -18,20 +18,22 @@ Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with
 
 | Check | What the result demonstrates |
 | --- | --- |
-| UAT-01 | Nine checked Lean theorems, known answers, sixteen native scenarios and the reservation demo. Check shared limits, withdrawals and lookup through the terminal receipt, including a failed terminal check after an early match |
+| UAT-01 | Ten checked Lean theorems, known answers, seventeen native scenarios and the reservation demo. Verify ID order, two approved references and both actual allow receipts. Keep checks for shared limits, withdrawals and a failed terminal check after an early match |
 | UAT-02 | Client tests including invocation matching, remaining amounts, absent funding, receipt ordering and mixed decisions. Then exercise an HTTP request, reuse and cancellation |
 | UAT-03 | Independent signing by both clients and one Lean authorization decision point |
 | UAT-04 | A fresh npm consumer can import the client, run the review example, inspect both CLIs and get setup and decision guidance |
-| UAT-05 | A verified native archive, an approval refusal, reservation and refused replay matched to receipts, a shared shortfall, a restored ledger with 33 events and a handover |
-| UAT-06 | 64 distinct operations allowed in order, exhaustion on the next request and a verified 68-event audit |
+| UAT-05 | A verified native archive, a proof reference traced from preview through approval and reservation, a refused replay, a shared shortfall, restoration at event 29, continuity through event 33 and a handover |
+| UAT-06 | All 64 saved references match their respective receipts in order. Oversized, repeated and malformed inputs produce no partial list. Check exhaustion on the next request and verify 68 events |
 | UAT-07 | A complete Git bundle cloned with the same SHA-256 revision and a clean tree after rebuilding |
 | UAT-08 | A native build and release check run entirely from the extracted Linux archive |
 | UAT-09 | An empty-cache failure, clean retry from the same kit, duplicate refusal, installed README examples, reconciliation, rotation and offline client reinstall |
 | UAT-10 | The concurrent candidate clone stays outside the checkout and both Vitest discovery modes see exactly the three tracked test suites |
 | UAT-11 | The standalone packaged rotation rehearsal verifies old and replacement key IDs, surviving shared limits, cancellation, the audit head and both queued decisions |
-| UAT-12 | The packaged reservation lookup agrees with verified history. The incident procedure preserves the exact anchor, distinguishes a failed report from a successful retry and checks a separate booking record |
+| UAT-12 | The guide rejects missing, wrong and duplicate IDs before submission. It saves an approved batch with shuffled business keys, recovers from the discarded response with that exact map and checks the results against history and separate booking records |
 
-For UAT-12 run `bash scripts/check-reconciliation.sh .lake/release/agent-id` after `make release`. The script runs the published incident procedure with a disposable ledger and simulated business records. No external booking is created.
+For clarity, older summaries of UAT-05 described the ledger as restored with 33 events. In [the exercise](scripts/exercise.sh) the copy has 29 events when restored. Two refusals, a cancellation and another refusal extend it to 33. The earlier transcripts and summaries are preserved.
+
+For UAT-12 run `bash scripts/check-reconciliation.sh .lake/release/agent-id` after `make release`. The script runs both published preparation and recovery blocks with a disposable reviewer, a private ledger and simulated business records. It also preserves the checkpoint on retry after an incomplete report. No external booking is created.
 
 For UAT-11 run `bash scripts/check-rotation.sh` after `make release`. The kit and archive tests also run the drill. Its identities are local and disposable. Real operators must handle the original grants and inspection reports privately.
 

@@ -39,6 +39,11 @@ private structure ReservationQuery where
   proofRefs : Array String
   deriving FromJson, ToJson
 
+private def readBatch (data : Json) : IO (Array Request) := do
+  let .ok items := data.getArr? | throw (IO.userError "expected array")
+  unless 0 < items.size && items.size ≤ 64 do throw (IO.userError "invalid batch size")
+  items.mapM fun item => asIO (strict item)
+
 private def ledger (command path : String) : IO Json := do
   let data ← input
   match command with
@@ -54,11 +59,7 @@ private def ledger (command path : String) : IO Json := do
   | "reservations" =>
     let query : ReservationQuery ← asIO (strict data)
     return toJson (← reservations path query.anchor query.proofRefs)
-  | "batch" =>
-    let .ok items := data.getArr? | throw (IO.userError "expected array")
-    unless 0 < items.size && items.size ≤ 64 do throw (IO.userError "invalid batch size")
-    let requests ← items.mapM fun item => asIO (strict (α := Request) item)
-    return toJson (← authorizeBatch path requests)
+  | "batch" => return toJson (← authorizeBatch path (← readBatch data))
   | "authorize" => return toJson (← authorize path (← param data "presentation") (← param data "operation"))
   | "review" => return toJson (← review path (← param data "presentation") (← param data "operation"))
   | "preview" => return toJson (← preview path (← param data "presentation") (← param data "operation"))
@@ -70,6 +71,7 @@ private def ledger (command path : String) : IO Json := do
 private def dispatch (args : List String) : IO Json := do
   match args with
   | ["demo"] => Example.run
+  | ["references"] => return toJson (← asIO (batchReferences (← readBatch (← input))))
   | ["doctor"] =>
     let _ ← Example.run
     return Json.mkObj [("status","ready"),("lean", Lean.versionString),("profile","webmcp-id/2")]

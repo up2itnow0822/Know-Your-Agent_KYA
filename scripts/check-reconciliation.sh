@@ -21,7 +21,7 @@ db="$PWD/gate/decisions.sqlite"
 cat > policy.json <<'JSON'
 {"tenant":"demo","audience":"https://booking.example","version":"r1",
  "authority":"did:web:issuer.example",
- "rules":[{"action":"book","resource":"slot:7","method":"POST"}]}
+ "rules":[{"action":"book","resource":"slot:7","method":"POST","approver":"did:web:reviewer.example"}]}
 JSON
 "$bin" init "$db" < policy.json > /dev/null
 enroll() {
@@ -33,7 +33,8 @@ enroll() {
 }
 enroll issuer authority
 enroll worker agent
-jq '.rules' policy.json > scopes.json
+enroll reviewer approver
+jq '.rules | map(del(.approver))' policy.json > scopes.json
 jq -n --slurpfile worker gate/worker.pin --slurpfile scopes scopes.json \
   '{tenant:"demo",audience:"https://booking.example",principal:"account-9",
     mission:"booking-17",holder:$worker[0].identity,scopes:$scopes[0],calls:2,ttl:300}' |
@@ -48,17 +49,6 @@ base64url() {
   base64 -w0 | tr '+/' '-_' | tr -d '='
 }
 
-proof_ref() {
-  local digest i
-  digest=$(jq -ej '.presentation.proof | select(type == "string")' "$1" | sha256sum)
-  digest=${digest%% *}
-  # Convert sha256sum's hex output to 32 raw bytes before encoding it.
-  for ((i=0; i<64; i+=2)); do
-    printf '%b' "\\x${digest:i:2}"
-  done | base64url
-  printf '\n'
-}
-
 prepare_request() {
   local booking=$1 operation="gate/$1.operation" request="gate/$1.request"
   jq -ncj --arg booking "$booking" '{booking:$booking}' | base64url |
@@ -68,16 +58,22 @@ prepare_request() {
   "$bin" challenge "$db" < "$operation" > gate/nonce.json
   jq -s '{chain:[.[0]],nonce:.[1],operation:.[2]}' gate/grant.json gate/nonce.json "$operation" |
     "$bin" present gate/worker.key did:web:worker.example > gate/presentation.json
-  jq -s '{presentation:.[0],operation:.[1]}' gate/presentation.json "$operation" > "$request"
-  # Preserve the business key to proof reference mapping before submitting the request.
-  proof_ref "$request" > "pending/$booking.ref"
-  sync "pending/$booking.ref"
-  sync pending
+  # Simulate the separate reviewer on each disposable proposal.
+  local proposal="gate/$booking.proposal"
+  jq -s '{presentation:.[0],operation:.[1]}' gate/presentation.json "$operation" > "$proposal"
+  "$bin" preview "$db" < "$proposal" > "gate/$booking.preview"
+  jq -e '.actor.approver == "did:web:reviewer.example"' "gate/$booking.preview" >/dev/null
+  "$bin" approve gate/reviewer.key did:web:reviewer.example < "$proposal" > gate/approved.json
+  jq -s '{presentation:.[0],operation:.[1]}' gate/approved.json "$operation" > "$request"
 }
 
 # One earlier decision was received normally. The booking file is both the
 # local business effect and its idempotency record. Publish it once, atomically.
 prepare_request booking-101
+jq '[. + {id:"initial"}]' gate/booking-101.request | "$bin" references > pending/initial-references.json
+jq -er '.[0].proofRef' pending/initial-references.json > pending/booking-101.ref
+sync pending/booking-101.ref
+sync pending
 "$bin" authorize "$db" < gate/booking-101.request > gate/received.json
 receipt_id=$(jq -er 'select(.allowed == true) | .receipt.event.id | strings | select(length > 0)' gate/received.json)
 jq -n --arg booking booking-101 --arg receipt "$receipt_id" \
@@ -91,10 +87,65 @@ sync bookings
 prepare_request booking-102
 prepare_request booking-103
 jq -s '[.[0] + {id:"line-a"}, .[1] + {id:"line-b"}]' \
-  gate/booking-102.request gate/booking-103.request | "$bin" batch "$db" > /dev/null
+  gate/booking-102.request gate/booking-103.request > ready-batch.json
+jq -e 'all(.[]; .presentation.approval | type == "string" and length > 0)' ready-batch.json >/dev/null
+# Extract exactly the named published blocks, keeping preparation and recovery separate.
+extract_guide() {
+  local name=$1 output=$2
+  awk -v begin="<!-- kya-$name:start -->" -v end="<!-- kya-$name:end -->" '
+    $0 == begin {section=1; starts++; next}
+    $0 == end {section=0; ends++; next}
+    section && $0 == "```bash" {copy=1; blocks++; next}
+    section && $0 == "```" {copy=0; next}
+    section && copy {print}
+    END {if (starts != 1 || ends != 1 || blocks != 1 || section || copy) exit 1}
+  ' "$guide" > "$output"
+  test -s "$output"
+  bash -n "$output"
+}
+extract_guide presubmit prepare.sh
+extract_guide recovery operator.sh
+# Business keys deliberately differ from item IDs, and sidecar order is reversed.
+printf '%s\n' '[{"id":"line-b","businessKey":"booking-103"},{"id":"line-a","businessKey":"booking-102"}]' > business-keys.json
+jq '.[0:1]' business-keys.json > missing-key.json
+jq '.[1].id = "other-line"' business-keys.json > wrong-key.json
+jq '.[1].id = .[0].id' business-keys.json > duplicate-key.json
+run_prepare() {
+  WEBMCP_AGENT_ID="$bin" ready="$PWD/ready-batch.json" business_keys="$1" bash prepare.sh
+}
+"$bin" audit "$db" > before-prepare.json
+for invalid in missing-key wrong-key duplicate-key; do
+  if run_prepare "$PWD/$invalid.json" > failed-prepare.out 2> failed-prepare.err; then
+    echo 'Preparation accepted an invalid business-key map.' >&2
+    exit 1
+  fi
+  test ! -s failed-prepare.out
+  incomplete_prepare=$(sed -n 's/^Incomplete submission preparation in //p' failed-prepare.err)
+  [[ $incomplete_prepare == "$PWD"/submission.* && -d $incomplete_prepare &&
+     ! -e $incomplete_prepare/submitted.json ]]
+done
+"$bin" audit "$db" > after-failed-prepare.json
+cmp before-prepare.json after-failed-prepare.json
+prepared=$(run_prepare "$PWD/business-keys.json")
+cmp ready-batch.json "$prepared/batch.json"
+jq -e --slurpfile a gate/booking-102.preview --slurpfile b gate/booking-103.preview \
+  'map(.proofRef) == [$a[0].proofRef,$b[0].proofRef]' "$prepared/references.json" >/dev/null
+echo 'PASS both approved references matched their preapproval proposals'
+jq -e --slurpfile refs "$prepared/references.json" '
+  map(.businessKey) == ["booking-102","booking-103"] and
+  map(.proofRef) == ($refs[0] | map(.proofRef)) and
+  ($refs[0] | map(.id)) == ["line-a","line-b"]
+' "$prepared/submitted.json" > /dev/null
+jq -er '.[0].proofRef' "$prepared/submitted.json" > pending/booking-102.ref
+jq -er '.[1].proofRef' "$prepared/submitted.json" > pending/booking-103.ref
+"$bin" audit "$db" > after-prepare.json
+cmp before-prepare.json after-prepare.json
+echo 'PASS preparation rejected missing, mismatched and repeated IDs without publishing or changing the ledger'
+echo 'PASS published preparation joined shuffled business keys to the exact ready batch'
+"$bin" batch "$db" < "$prepared/batch.json" > /dev/null
 
 # The exhausted item still has a live challenge and a readable allowance.
-"$bin" preview "$db" < gate/booking-103.request > before-preview.json
+"$bin" preview "$db" < gate/booking-103.proposal > before-preview.json
 jq -e '.balances[0].callsRemaining == 0' before-preview.json > /dev/null
 
 # Make request order differ from receipt order, with the missing item first.
@@ -153,16 +204,26 @@ jq --slurpfile head verified.json '.anchor.checkpoint = $head[0].checkpoint' loo
 
 "$bin" audit "$db" > after-lookups.json
 cmp verified.json after-lookups.json
-"$bin" preview "$db" < gate/booking-103.request > after-preview.json
+"$bin" preview "$db" < gate/booking-103.proposal > after-preview.json
 jq -e --slurpfile before before-preview.json \
   'del(.observedAt) == ($before[0] | del(.observedAt))' after-preview.json > /dev/null
 echo 'PASS reservation lookup matched verified history and preserved the audit, allowance and live challenge'
 
-# Use the guide as written and check its private report against the independent lookup.
-awk '/^```bash$/ {copy=1; next} /^```$/ {copy=0} copy' "$guide" > operator.sh
-test -s operator.sh
-jq -n --slurpfile refs proof-refs.json '[range(0;3) as $i |
-  {businessKey:("booking-" + (103 - $i | tostring)),proofRef:$refs[0][$i]}]' > submitted.json
+# Feed the saved file directly to the published recovery procedure.
+direct=$(WEBMCP_AGENT_ID="$bin" db="$db" anchor="$PWD/protected/prior.json" \
+  submitted="$prepared/submitted.json" bash operator.sh)
+jq -e --slurpfile verified reservations.json '
+  .head == $verified[0].head and
+  .bookings == [($verified[0].results[1] | del(.proofRef) + {businessKey:"booking-102"}),
+                ($verified[0].results[0] | del(.proofRef) + {businessKey:"booking-103"})] and
+  (.bookings | map(.status)) == ["matching_allow","no_matching_allow_through_head"]
+' "$direct/booking-status.json" >/dev/null
+echo 'PASS the saved submission map recovered the right bookings after the batch response was lost'
+
+# Also check a combined report with earlier work and a different business order.
+jq --slurpfile batch "$prepared/submitted.json" --rawfile first pending/booking-101.ref '
+  [$batch[0][1], $batch[0][0], {businessKey:"booking-101",proofRef:($first | rtrimstr("\n"))}]
+' policy.json > submitted.json
 jq '.count = 0' protected/prior.json > invalid-anchor.json
 run_guide() {
   WEBMCP_AGENT_ID="$bin" db="$db" anchor="$1" submitted="$PWD/submitted.json" bash operator.sh
