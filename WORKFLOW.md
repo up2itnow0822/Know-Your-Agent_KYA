@@ -24,12 +24,14 @@ Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with
 | UAT-06 | 64 distinct operations allowed in order, exhaustion on the next request and a verified 68-event audit |
 | UAT-07 | A complete Git bundle cloned with the same SHA-256 revision and a clean tree after rebuilding |
 | UAT-08 | A native build and release check run entirely from the extracted Linux archive |
-| UAT-09 | Installation from one verified kit in a temporary home, matching versions, two demos, reconciliation and an offline client reinstall |
+| UAT-09 | An empty-cache failure, clean retry from the same kit, duplicate refusal, installed README examples, reconciliation and offline client reinstall |
 | UAT-10 | The concurrent candidate clone stays outside the checkout and both Vitest discovery modes see only the tracked test suites |
 
 For UAT-10, run `make release` first to provide the stable packaged executable. While `make candidate` runs, open a second Bash shell at the checkout root and export `SOURCE_COPY` with the absolute path of the candidate's temporary `restored` clone. Run the transcript body from `set -euo pipefail` through the line ending in `npm test` as one Bash script. Omit the transcript prefix `COMMAND: bash -ec`, which loses argument quoting. The script checks the clone's commit and location before comparing the tracked and discovered suites.
 
 In the first 2.1.0 run on `401dee33e02e`, the complete kit passed but a separate receipt test took 20.834 seconds during two concurrent native builds. The comparison reread the same public pins on each assertion. On `762de540c5f0` it reads each pin once per fixture. The 20-second test deadline and the assertions are unchanged.
+
+After an interrupted npm install blocked a retry, `f39cc889db29` added staging and a failed first attempt to UAT-09. The installer derives the package version from the selected trusted revision. For a retained kit, pass its directory and trusted commit to `bash scripts/check-install.sh` from a checkout containing that commit. This local test starts with verified archives. The GitHub download instructions in [the install guide](docs/install.md) additionally require a successful main build and an authenticated artifact digest.
 
 ## Candidate recovery
 
