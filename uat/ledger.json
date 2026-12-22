@@ -1159,6 +1159,12 @@
       "description": "Derive the archive version from the chosen source revision and stage both packages before installation. Test an empty-cache interruption, retry, duplicate refusal and the installed README commands.",
       "head_sha": "f39cc889db29cee547502f9d5a1080c72dc3e4cf7a9c8f44d1a61aa4363daf4b",
       "recorded_at": 1797911678.7390294
+    },
+    {
+      "check_id": "UAT-10",
+      "description": "Separate proof substitution from sibling spending on fresh ledgers and retain public refusals beside successful uses of the same requests. Use the enrolled fixture identities only in direct confirmation checks. Keep the 20-second deadlines.",
+      "head_sha": "d07b7ff9db5d1bf8f3b30497bf1058136b05eaae1d46c788fb3f9228978f6919",
+      "recorded_at": 1797915476.7295196
     }
   ],
   "head_sha": "f4cdd70ad2153180a2b2efe2ae2099a0cb1f5d0fc3e0b9bf0c4170da99a840bb",
@@ -1169,7 +1175,7 @@
     "package",
     "recovery"
   ],
-  "last_fix_at": 1797911678.7390294,
+  "last_fix_at": 1797915476.7295196,
   "schema": "anvil.uat.v1",
   "title": "Know Your Agent (KYA)"
 }

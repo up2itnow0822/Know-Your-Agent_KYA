@@ -12,6 +12,8 @@ The first local candidate run under x86-64 emulation exceeded the 60-second chal
 
 ## Reproduce the checks
 
+After a failed journey, record the failure and its original evidence. Commit the correction, record the fix in Anvil and commit the updated ledger before rebuilding. Capture `make candidate` as the first Anvil journey from that clean revision. Start the discovery exercise below while the candidate builds. Anvil requires evidence captured after the latest recorded fix. Keep tracked files unchanged until all captures finish.
+
 Follow the [build instructions](README.md#build-and-test). Use Linux x86-64 with Git supporting SHA-256 repositories and Node.js 24 for the optional client. Each evidence file records its command, exit code, source revision and output.
 
 | Check | What the result demonstrates |
